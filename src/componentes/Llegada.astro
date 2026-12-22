@@ -5,14 +5,14 @@ import { contacto } from '../datos/contacto';
 <section class="parada dia" id="llegada" aria-labelledby="t-llegada">
   <div class="toma">
     <div class="cierre">
-      <div>
-        <h2 id="t-llegada">Llegamos. ¿Hablamos?</h2>
+      <div class="valla">
+        <h2 id="t-llegada">Llegamos. <span>¿Hablamos?</span></h2>
         <p class="guia">Cuéntenos qué se les pierde, qué se les vence o qué llevan todavía en una planilla.</p>
         <div class="acciones">
           <a class="boton crece" href={contacto.url}>{contacto.accion}</a>
         </div>
       </div>
-      <div>
+      <div class="quienes">
         <p>
           Sefigue somos Sebastián y Manuel, dos desarrolladores en Colombia. Sebastián hace lo que no se ve:
           servidores, datos y seguridad. Manuel hace lo que se toca: las pantallas que usan el taller y la oficina.
@@ -21,6 +21,9 @@ import { contacto } from '../datos/contacto';
           TABDOC y RAB Tires son los dos sistemas que hemos hecho para este oficio. Los papeles, las llantas y los
           costos que ve en esta página son inventados.
         </p>
+        <div class="acciones">
+          <a class="boton claro crece" href="#salida">Volver a salir</a>
+        </div>
       </div>
     </div>
   </div>

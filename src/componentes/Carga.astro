@@ -1,7 +1,19 @@
 ---
-/** Pantalla de carga. Solo se ve con JavaScript y mientras <html> tenga la clase "cargando". */
+/**
+ * Pantalla de carga: el plano que se enciende. Las líneas y las luces las pone
+ * src/scripts/carga.ts; el reloj y la frase están desde la primera pintada.
+ * Solo se ve con JavaScript, y un lector de pantalla no la nota: el texto de la
+ * página ya está detrás.
+ */
 ---
 
 <div class="carga" id="carga" aria-hidden="true">
-  <p>Sefigue</p>
+  <div class="carga-noche"></div>
+  <svg class="carga-plano" id="carga-plano"></svg>
+  <svg class="carga-rotulo" id="carga-rotulo" width="2048" height="456"><text x="150" y="312">Sefigue</text></svg>
+  <div class="carga-luces" id="carga-luces"></div>
+  <div class="carga-hora" id="carga-hora">
+    <p class="carga-reloj" id="carga-reloj">4<span class="carga-puntos">:</span><span class="carga-minuto"><span>39</span><span>40</span></span> a. m.</p>
+    <p class="carga-frase">Cargando la mula</p>
+  </div>
 </div>

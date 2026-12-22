@@ -1,23 +1,314 @@
-/* Pantalla de carga: tapa la página hasta que la escena esté lista. */
+/*
+ * Pantalla de carga: el plano que se enciende. La dibuja src/scripts/carga.ts.
+ * Lo que tiene que moverse mientras el hilo principal arma la escena anima
+ * solo opacity y transform, que no dependen de él.
+ */
 .carga {
+  --luz-plano: #cdd4ff;
   position: fixed;
   inset: 0;
   z-index: 50;
   display: none;
-  place-items: center;
-  background: #070c24;
+  overflow: hidden;
   color: #fff;
+  pointer-events: none;
 }
 
 .cargando .carga {
-  display: grid;
+  display: block;
+  pointer-events: auto;
   /* Si el JavaScript se muere a mitad de camino, la página aparece igual. */
   animation: rendirse 0.4s 9s forwards;
+}
+
+/* El guion ya la tomó: sigue montada mientras se deshace. */
+.carga.viva {
+  display: block;
 }
 
 @keyframes rendirse {
   to {
     opacity: 0;
     visibility: hidden;
+  }
+}
+
+/* El canvas aparece de una detrás de la pantalla, no se va aclarando. */
+.cargando .escena canvas {
+  transition: none;
+}
+
+/* La marca es la del encabezado: no se mueve cuando llega la página. Lo demás entra con ella. */
+.cargando .encabezado,
+body:has(.carga.viva) .encabezado {
+  z-index: 51;
+}
+
+.cargando .encabezado {
+  pointer-events: none;
+}
+
+.cargando .encabezado > :not(.marca) {
+  opacity: 0;
+}
+
+body:has(.carga.viva) .encabezado > :not(.marca) {
+  transition: opacity 0.36s ease;
+}
+
+/* ---------- La noche, con los colores del primer cuadro ---------- */
+.carga-noche {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#080e26, #091130 24%, #0d183a 48%, #111d44 64%, #0a1129 76%, #080d20 84%, #0b1229);
+}
+
+/* El latido: una claridad que respira detrás de la mula. */
+.carga-noche::after {
+  content: '';
+  position: absolute;
+  inset: 20% -10% 0 20%;
+  background: radial-gradient(closest-side, rgb(88 104 214 / 0.3), transparent);
+  animation: respirar 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes respirar {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* ---------- El plano ---------- */
+.carga-plano {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--luz-plano);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* --t va de 0 a 1 mientras el trazo aparece; --l es su largo en píxeles. */
+.carga-plano path {
+  stroke-dasharray: calc(var(--l) * 1px) 9999px;
+  stroke-dashoffset: calc(var(--l) * (1 - var(--t, 0)) * 1px);
+}
+
+.carga-plano .fino {
+  stroke: #8d99e6;
+  stroke-width: 1;
+}
+
+.carga-plano .brillo {
+  stroke: #8492ff;
+  stroke-width: 7;
+  opacity: 0.14;
+}
+
+/* La punta encendida que va dibujando. */
+.carga-plano .punta {
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 16px 9999px;
+  stroke-dashoffset: calc(16px - var(--l) * var(--t, 0) * 1px);
+}
+
+.carga-plano g:not(.va) .punta {
+  opacity: 0;
+}
+
+/* El nombre, acostado sobre el tráiler con la misma letra y medida de costado.ts. */
+.carga-rotulo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: visible;
+  opacity: 0.004;
+}
+
+.carga-rotulo.va {
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.carga-rotulo text {
+  font: 700 292px var(--letra);
+  letter-spacing: -10px;
+  paint-order: stroke;
+  fill: #0d183a;
+  stroke: var(--luz-plano);
+  stroke-width: 11;
+  stroke-dasharray: 1400;
+}
+
+/* ---------- Las luces ---------- */
+.carga-luces i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Casi invisibles y no apagadas: así la GPU ya sabe pintarlas cuando prenden. */
+  opacity: 0.004;
+}
+
+/* Las cinco del costado, iguales a las de la escena. Prenden a medida que pasa la línea. */
+.carga-luces .ambar {
+  width: calc(var(--metro) * 1px);
+  height: calc(var(--metro) * 1px);
+  margin: calc(var(--metro) * -0.5px);
+  background: radial-gradient(closest-side, #fff1d2 6%, rgb(255 206 128 / 0.8) 15%, rgb(255 171 46 / 0.24) 36%, transparent 85%);
+  transition: opacity 0.25s ease;
+}
+
+.ambar.va {
+  opacity: 1;
+}
+
+.ambar::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(closest-side, rgb(255 180 70 / 0.42), transparent);
+  animation: respirar 1.1s ease-in-out calc(var(--i) * 0.16s) infinite alternate;
+}
+
+.carga-luces .faro {
+  width: calc(var(--metro) * 5.5px);
+  height: calc(var(--metro) * 5.5px);
+  margin: calc(var(--metro) * -2.75px);
+  background: radial-gradient(closest-side, #fff 4%, rgb(255 232 180 / 0.72) 9%, rgb(255 204 96 / 0.2) 28%, transparent);
+}
+
+.carga-luces .haz {
+  height: calc(var(--alto) * 1px);
+  width: calc(var(--largo) * 1px);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgb(255 232 176 / 0.6), rgb(255 214 130 / 0.2) 40%, transparent);
+  clip-path: polygon(0 48%, 100% 0, 100% 100%, 0 52%);
+  scale: 0.05 0.7;
+}
+
+/* ---------- El reloj ---------- */
+.carga-hora {
+  position: absolute;
+  left: var(--margen);
+  bottom: clamp(1.1rem, 3svh, 1.8rem);
+}
+
+.carga-reloj {
+  width: max-content;
+  font-size: clamp(3.4rem, min(1.2rem + 5.4vw, 11.5svh), 6.25rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 0 0;
+  transition: transform 0.6s var(--suave);
+}
+
+.carga-puntos {
+  animation: respirar 0.5s steps(2, jump-none) infinite alternate;
+}
+
+/* Los minutos ruedan como los de un reloj de tablero. */
+.carga-minuto {
+  display: inline-grid;
+  height: 1em;
+  overflow: clip;
+  vertical-align: bottom;
+}
+
+.carga-minuto span {
+  transition: translate 0.38s var(--suave);
+}
+
+.carga-frase {
+  margin-top: 0.35rem;
+  font-size: var(--t-guia);
+  line-height: 1.2;
+  color: #aeb8ea;
+}
+
+/* ---------- El encendido ---------- */
+.prende .carga-puntos {
+  animation: none;
+}
+
+.prende .carga-minuto span {
+  translate: 0 -100%;
+}
+
+.prende .carga-frase {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.prende .faro {
+  opacity: 1;
+  animation: prender 0.5s var(--resorte);
+  transition: opacity 0.4s ease;
+}
+
+@keyframes prender {
+  from {
+    opacity: 0;
+    scale: 0.1;
+  }
+}
+
+.prende .haz {
+  opacity: 1;
+  scale: 1;
+  transition:
+    scale 0.5s var(--suave),
+    opacity 0.4s ease;
+}
+
+/* Detrás de la línea aparece la mula de verdad. */
+.revela .carga-noche,
+.revela .ambar,
+.revela .carga-rotulo {
+  opacity: 0;
+  transition: opacity 0.36s ease;
+}
+
+/* La luz de la línea se va corriendo hacia adelante, hasta las farolas. */
+.deshace .carga-plano path {
+  stroke-dashoffset: calc(var(--l) * -1px);
+  transition: stroke-dashoffset 0.42s cubic-bezier(0.5, 0, 0.8, 0.6);
+}
+
+/* El reloj del tablero espera a que el grande llegue a su puesto. */
+body:has(.carga.revela:not(.suelta)) #reloj [data-campo='hora'] {
+  visibility: hidden;
+}
+
+/* La escena ya prendió las suyas. */
+.abre :is(.faro, .haz) {
+  opacity: 0;
+  transition: opacity 0.45s ease 0.3s;
+}
+
+/* Se demoró: se ve el título de la página y el plano se sigue dibujando encima. */
+.suelta :is(.carga-noche, .carga-hora) {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* La página abrió en otra parada: no hay con qué calzar, así que solo se funde. */
+.funde {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carga *,
+  .carga *::after {
+    animation: none;
+    transition: none;
   }
 }

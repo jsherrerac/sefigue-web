@@ -1,40 +1,155 @@
 ---
-import { describir, hojaDeVida, LIMITE_KM, LLANTA_INICIAL, POSICIONES } from '../datos/llantas';
+import { describir, hojaDeVida, KM_POR_MARCA, LIMITE_KM, LLANTA_INICIAL, MARCAS, POSICIONES } from '../datos/llantas';
+import PlanoMula from './PlanoMula.astro';
+import '../estilos/hoja-de-vida.css';
 
-// El croquis va acostado, con la cabina a la derecha, como se ve la mula en la escena.
-const COLUMNA = [8, 6, 5, 3, 2, 1];
-const fila = (p: (typeof POSICIONES)[number]) =>
-  p.lado === 'izquierdo' ? (p.adentro ? 2 : 1) : p.adentro ? 4 : 5;
+// Dónde va cada eje. El tráiler se mide desde la cola y el cabezote desde la trompa, así
+// en celular se acorta el tráiler sin que se peguen las llantas. Medidas del modelo 3D.
+const EJES = [
+  'calc(100cqw - 1.4 * var(--m))',
+  'calc(100cqw - 6.4 * var(--m))',
+  'calc(100cqw - 6.4 * var(--m) - var(--paso))',
+  'calc(0.95 * var(--m) + 2.3 * var(--paso))',
+  'calc(0.95 * var(--m) + 1.3 * var(--paso))',
+  'calc(0.95 * var(--m) + 0.3 * var(--paso))',
+];
 const inicial = POSICIONES[LLANTA_INICIAL]!;
+const hoja = hojaDeVida(inicial.numero);
 const vida = describir(LLANTA_INICIAL);
 const poco = `menos de ${LIMITE_KM / 1000}.000 km`;
+
+// El arco abraza la llanta: 240 grados, abierto abajo, donde toca el piso.
+const GRADOS = 240 / MARCAS;
+const gradosDe = (km: number) => 150 + (km / KM_POR_MARCA) * GRADOS;
+const limite = gradosDe(LIMITE_KM);
+const diez = Array.from({ length: 10 }, (_, i) => i * 36);
 ---
 
 <div class="hoja" id="panel-llantas">
   <div class="croquis" role="group" aria-label="Posiciones de las llantas, vistas desde arriba con la cabina a la derecha">
-    {
-      POSICIONES.map((p, i) => (
-        <button
-          type="button"
-          data-llanta={i}
-          class:list={{ baja: hojaDeVida(p.numero).bajoRendimiento }}
-          style={`grid-column:${COLUMNA[p.eje]};grid-row:${fila(p)}`}
-          aria-pressed={p === inicial ? 'true' : 'false'}
-          aria-label={`Posición ${p.numero}${hojaDeVida(p.numero).bajoRendimiento ? `, rindió ${poco}` : ''}`}
-        >
-          {p.numero}
-        </button>
-      ))
-    }
+    <div class="plano">
+      <PlanoMula ejes={EJES.slice(1)} />
+      {
+        POSICIONES.map((p, i) => {
+          const { bajoRendimiento } = hojaDeVida(p.numero);
+          return (
+            <button
+              type="button"
+              data-llanta={i}
+              data-grupo={p.grupo}
+              class:list={['crece', { baja: bajoRendimiento, adentro: p.adentro }]}
+              style={`--eje:${EJES[p.eje]};--lado:${p.lado === 'izquierdo' ? -1 : 1};--orden:${i}`}
+              aria-pressed={p === inicial ? 'true' : 'false'}
+              aria-label={`Posición ${p.numero}${bajoRendimiento ? `, rindió ${poco}` : ''}`}
+            >
+              {p.numero}
+            </button>
+          );
+        })
+      }
+    </div>
   </div>
   <p class="leyenda">Rindió {poco}</p>
-  <div class="vida" id="vida" aria-live="polite">
+
+  <div class:list={['vida', { baja: hoja.bajoRendimiento }]} id="vida" aria-live="polite">
     <h3 data-campo="titulo">{vida.titulo}</h3>
     <dl>
-      <div><dt>En esta posición</dt><dd data-campo="kmPosicion">{vida.kmPosicion}</dd></div>
-      <div><dt>En total</dt><dd data-campo="kmTotal">{vida.kmTotal}</dd></div>
-      <div><dt>Costo por km</dt><dd data-campo="costo">{vida.costo}</dd></div>
+      <div class="costo">
+        <dt>Costo por km</dt>
+        <dd><span data-campo="costo">{vida.costo}</span><span class="cuenta" aria-hidden="true"></span></dd>
+      </div>
+      <div class="total">
+        <dt>En total</dt>
+        <dd><span data-campo="kmTotal">{vida.kmTotal}</span><span class="cuenta" aria-hidden="true"></span></dd>
+      </div>
+      <div class="posicion">
+        <dt>En esta posición</dt>
+        <dd><span data-campo="kmPosicion">{vida.kmPosicion}</span><span class="cuenta" aria-hidden="true"></span></dd>
+      </div>
     </dl>
     <p class="nota"><span data-campo="nota">{vida.nota}</span> <span class="ejemplo">Datos inventados.</span></p>
+
+    <svg class="rodaje" viewBox="-184 -126 314 224" data-grupo={inicial.grupo} aria-hidden="true">
+      <defs>
+        <radialGradient id="ll-caucho">
+          <stop offset="0.55" stop-color="#1a2348"></stop>
+          <stop offset="0.72" stop-color="#323e70"></stop>
+          <stop offset="0.86" stop-color="#232d58"></stop>
+          <stop offset="1" stop-color="#131a3a"></stop>
+        </radialGradient>
+        <linearGradient id="ll-aluminio" x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0" stop-color="#ffffff"></stop>
+          <stop offset="0.45" stop-color="#c3cbde"></stop>
+          <stop offset="0.6" stop-color="#eef1f8"></stop>
+          <stop offset="1" stop-color="#8b97b7"></stop>
+        </linearGradient>
+        <radialGradient id="ll-plato">
+          <stop offset="0.2" stop-color="#f4f6fb"></stop>
+          <stop offset="0.78" stop-color="#b4bed5"></stop>
+          <stop offset="1" stop-color="#6d7a9f"></stop>
+        </radialGradient>
+        <linearGradient id="ll-luz" x1="0.2" y1="0" x2="0.7" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"></stop>
+          <stop offset="0.38" stop-color="#ffffff" stop-opacity="0"></stop>
+          <stop offset="0.7" stop-color="#0b1230" stop-opacity="0"></stop>
+          <stop offset="1" stop-color="#0b1230" stop-opacity="0.4"></stop>
+        </linearGradient>
+        <path id="ll-arriba" d="M-69 0a69 69 0 0 1 138 0"></path>
+        <path id="ll-abajo" d="M-79 0a79 79 0 0 0 158 0"></path>
+      </defs>
+
+      <g class="arco">
+        {
+          Array.from({ length: MARCAS }, (_, i) => (
+            <path
+              class:list={[
+                'marca',
+                {
+                  prendida: (i + 0.5) * KM_POR_MARCA <= hoja.kmTotal,
+                  aqui: (i + 0.5) * KM_POR_MARCA > hoja.kmTotal - hoja.kmPosicion,
+                  falta: i * KM_POR_MARCA < LIMITE_KM,
+                },
+              ]}
+              d="M106 0h13"
+              transform={`rotate(${(150 + (i + 0.5) * GRADOS).toFixed(2)})`}
+            />
+          ))
+        }
+        <path class="limite" d="M102 0h25" transform={`rotate(${limite.toFixed(2)})`}></path>
+        <text x="-94" y="-88" text-anchor="end">40.000 km</text>
+      </g>
+
+      <g class="viene">
+        <ellipse cx="0" cy="97" rx="66" ry="6" fill="#14204a" opacity="0.3"></ellipse>
+        <g class="gira">
+          <circle class="tacos" r="91" pathLength="360"></circle>
+          <circle r="91" fill="url(#ll-caucho)"></circle>
+          <circle r="86" fill="none" stroke="#0f1636" stroke-width="1.6"></circle>
+          <circle r="61" fill="none" stroke="#4a578e" stroke-width="1.4"></circle>
+          <text class="marcada"><textPath href="#ll-arriba" startOffset="50%" class="codigo">{hoja.codigo}</textPath></text>
+          <text class="medida"><textPath href="#ll-abajo" startOffset="50%">295/80 R22.5</textPath></text>
+          <circle r="56" fill="url(#ll-aluminio)"></circle>
+          <circle r="50" fill="#5b688f"></circle>
+          <circle r="47" fill="url(#ll-plato)"></circle>
+          {diez.map((g) => <ellipse cx="35" rx="4.6" ry="6" transform={`rotate(${g + 18})`} fill="#26315c" stroke="#ffffff" stroke-width="1.4" />)}
+          {diez.map((g) => <circle cx="21" r="3" transform={`rotate(${g})`} fill="#ffffff" stroke="#6d7a9f" stroke-width="1.5" />)}
+          <g class="cubo direccional">
+            <circle r="14" fill="url(#ll-aluminio)" stroke="#6d7a9f" stroke-width="1.5"></circle>
+            <circle r="7.5" fill="#ffffff" stroke="#9aa6c4" stroke-width="1.5"></circle>
+          </g>
+          <g class="cubo traccion">
+            <circle r="14.5" fill="#8b97b7" stroke="#56638b" stroke-width="1.5"></circle>
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((g) => <circle cx="10.6" r="1.8" transform={`rotate(${g})`} fill="#f4f6fb" />)}
+            <circle r="6" fill="#c3cbde"></circle>
+          </g>
+          <g class="cubo del-trailer">
+            <circle r="13.5" fill="#dfe4ef" stroke="#6d7a9f" stroke-width="1.5"></circle>
+            <circle r="8.5" fill="#26315c"></circle>
+            <circle r="5.5" fill="#e2a43a"></circle>
+          </g>
+        </g>
+        <circle r="95" fill="url(#ll-luz)"></circle>
+      </g>
+    </svg>
   </div>
 </div>

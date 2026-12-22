@@ -10,6 +10,8 @@ export interface Toma {
   angulo: number;
   /** Corre la imagen: fracción del ancho a la derecha y del alto hacia arriba. */
   corrida: readonly [number, number];
+  /** Metros de ancho y de alto que tienen que caber: la distancia sale de aquí y no de `desde`. */
+  caben?: readonly [number, number];
 }
 
 export interface Parada3D {
@@ -47,9 +49,11 @@ export const PARADAS_3D: readonly Parada3D[] = [
     alto: { desde: [18.5, 12, 15], hacia: [-0.4, 2.4, 0], angulo: 48, corrida: [0, 0.23] },
     hora: 0.78, bajada: 0.72, vidrio: 0, separadas: 1, nubes: 0.15, rumboSol: 128, velocidad: 3,
   },
+  // Llegada: la mula se parquea y la cámara queda de frente al costado del tráiler,
+  // que lleva el mensaje. En pantallas angostas solo cabe un pedazo de la lámina.
   {
-    ancho: { desde: [19, 8.0, 31], hacia: [-2, 4.2, -6], angulo: 42, corrida: [0.12, -0.17] },
-    alto: { desde: [24, 9.5, 31], hacia: [-1, 4, -5], angulo: 52, corrida: [0, -0.16] },
-    hora: 1, bajada: 1, vidrio: 0, separadas: 0, nubes: 0, rumboSol: 205, velocidad: 15,
+    ancho: { desde: [-2.35, 2.3, 16], hacia: [-2.35, 2.3, 3.1], angulo: 30, corrida: [0, -0.02], caben: [14.6, 6.4] },
+    alto: { desde: [-6.9, 2.3, 8.6], hacia: [-6.9, 2.3, 3.1], angulo: 38, corrida: [0, -0.02], caben: [1.68, 3.36] },
+    hora: 1, bajada: 1, vidrio: 0, separadas: 0, nubes: 0, rumboSol: 205, velocidad: 0,
   },
 ];

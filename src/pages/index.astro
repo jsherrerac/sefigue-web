@@ -15,11 +15,14 @@ import Llegada from '../componentes/Llegada.astro';
 import Papeles from '../componentes/Papeles.astro';
 import Ruta from '../componentes/Ruta.astro';
 import { contacto } from '../datos/contacto';
+import { comoAltitud, PARADAS } from '../datos/ruta';
 
 const titulo = 'Sefigue, software para transportadoras';
 const resumen =
   'Hacemos sistemas para transportadoras de carga: los papeles de cada vehículo, los vencimientos y la vida de cada llanta.';
 const hayWhatsapp = contacto.tipo === 'whatsapp';
+const lema = 'Que la carga salga con todo en regla';
+const bajada = comoAltitud(PARADAS[0]!.altitud - PARADAS.at(-1)!.altitud).replace(' m', '');
 ---
 
 <!doctype html>
@@ -61,14 +64,20 @@ const hayWhatsapp = contacto.tipo === 'whatsapp';
 
     <header class="encabezado">
       <a class="marca" href="#salida">Sefigue</a>
-      <a class="enlace" href={contacto.url}>{hayWhatsapp ? 'WhatsApp' : 'GitHub'}</a>
+      <a class="contacto noche crece" href={contacto.url}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2Z"></path>
+          <path d="M8.4 10.4h7.2M8.4 13.8h4.6"></path>
+        </svg>
+        <span class="dice">{hayWhatsapp ? 'WhatsApp' : 'GitHub'}</span>
+      </a>
     </header>
 
     <main id="contenido">
       <section class="parada noche" id="salida" aria-labelledby="t-salida">
         <div class="toma">
           <div class="portada">
-            <h1 id="t-salida">Que la carga salga con todo en regla</h1>
+            <h1 id="t-salida" data-texto={lema}>{lema}</h1>
             <p class="guia">
               Somos Sefigue. Hacemos software para transportadoras de carga: los papeles de cada vehículo, lo que está
               por vencerse y la vida de cada llanta.
@@ -77,6 +86,18 @@ const hayWhatsapp = contacto.tipo === 'whatsapp';
               <a class="boton crece" href={contacto.url}>{contacto.accion}</a>
               <a class="boton claro crece" href="#papeles">Hacer el viaje</a>
             </div>
+            <p class="bajada">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <rect class="rombo" x="9" y="9" width="30" height="30" rx="4.5" transform="rotate(45 24 24)"></rect>
+                <path class="cuesta" d="M12 21.5 36 33.5H12Z"></path>
+                <g transform="translate(24.5 18.7) rotate(26.6)">
+                  <path class="cuesta" d="M-9.5-6.5h11v7h-11ZM2.5-4.5h3l2.5 2.5v2.5H2.5Z"></path>
+                  <circle cx="-6" cy="1.2" r="1.7"></circle>
+                  <circle cx="4.5" cy="1.2" r="1.7"></circle>
+                </g>
+              </svg>
+              <span>De aquí a Honda son<br />{bajada} metros de bajada</span>
+            </p>
           </div>
         </div>
       </section>

@@ -1,129 +1,315 @@
-/* Llantas */
-.croquis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr) 1.1fr repeat(2, 1fr) 0.9fr 1fr;
-  grid-template-rows: repeat(2, 2rem) 1.25rem repeat(2, 2rem);
-  gap: 3px 5px;
-  padding: 1.05rem 1.1rem 0.9rem;
+/* Llantas: la mula vista desde el aire. La hoja de vida de abajo está en hoja-de-vida.css. */
+
+#panel-llantas {
+  container-type: inline-size;
+  --goma: #1d2751;
+  --surco: #0d1433;
 }
 
+/* ---------- El plano ---------- */
+.croquis {
+  container-type: inline-size;
+  position: relative;
+  z-index: 4;
+  margin: 0 var(--afuera, 0.9rem) 0 0.9rem;
+}
+
+/* El piso: asfalto claro con la raya del carril, cortado por la curva del panel. */
 .croquis::before {
   content: '';
-  grid-column: 1 / 5;
-  grid-row: 3;
-  background: #e3e8f3;
+  position: absolute;
+  inset: 0 calc(-1 * var(--afuera, 0.9rem)) 0 -0.9rem;
+  border-radius: var(--radio-l) var(--radio-l) 0 0;
+  background:
+    linear-gradient(#fff 0 0) 0 0.45rem / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, #ffd777 0 1.6rem, transparent 1.6rem 3rem) 0 calc(100% - 0.4rem) / 100% 3px no-repeat,
+    linear-gradient(#b4bfd6, #cbd3e3 45%, #bac4d9);
+}
+
+.plano {
+  /* Un metro de la mula. El tráiler se encoge antes de que las llantas se peguen. */
+  --m: max(1.25rem, 100cqw / 18.2);
+  /* De un eje al siguiente. Nunca menos de lo que pide un dedo. */
+  --paso: max(1.64rem, var(--m) * 1.29);
+  --elegida: 1.16;
+  --ancho: 1.6rem;
+  --largo: max(1.5rem, var(--m) * 1.06);
+  --centro: 2rem;
+  --hueco: 0.18rem;
+  --aire: 2.2rem;
+  --lata: max(4.6rem, var(--m) * 2.5);
+  position: relative;
+  height: calc(var(--ancho) * 4 + var(--hueco) * 2 + var(--centro) + var(--aire));
+}
+
+.mula {
+  position: absolute;
+  inset: 0;
+}
+
+.mula > * {
+  position: absolute;
+}
+
+.cabezote {
+  right: 0;
+  top: calc(50% - var(--lata) * 0.68);
+  width: calc(var(--m) * 5.7);
+  height: calc(var(--lata) * 1.36);
+  overflow: visible;
+  filter: drop-shadow(-0.2rem 0.5rem 0.4rem rgb(20 32 74 / 0.42));
+}
+
+.trailer {
+  left: 0;
+  right: calc(var(--m) * 5.98);
+  top: calc(50% - var(--lata) / 2);
+  height: var(--lata);
+  display: grid;
+  place-items: center;
+  border-radius: 0.3rem;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--m) * 0.61 - 2px),
+      rgb(98 114 158 / 0.32) 0 calc(var(--m) * 0.61 - 1px),
+      #fff 0 calc(var(--m) * 0.61)
+    ),
+    linear-gradient(#c6cee0, #f3f5fa 9%, #fff 34%, #fbfcfe 70%, #dde3ee 91%, #a9b4cd);
+  box-shadow:
+    inset 0 0 0 2px #dfe4ee,
+    inset 0 0 0 3px rgb(98 114 158 / 0.5),
+    -0.2rem 0.7rem 0.9rem rgb(20 32 74 / 0.4);
+}
+
+.techo {
+  margin-left: 0.6rem;
+  color: var(--tinta);
+  font-size: calc(var(--m) * 0.95);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.trailer i {
+  position: absolute;
+  left: -3px;
+  width: 5px;
+  height: 0.75rem;
   border-radius: 2px;
+  background: #d3202f;
+  box-shadow: -2px 0 7px rgb(255 60 50 / 0.8);
 }
 
-.croquis::after {
+.trailer i:first-of-type {
+  top: 0.4rem;
+}
+
+.trailer i:last-of-type {
+  bottom: 0.4rem;
+}
+
+/* Los ejes y los diferenciales se adivinan a través del techo. */
+.eje {
+  left: calc(var(--eje) - 2px);
+  top: calc(50% - var(--centro) / 2);
+  width: 4px;
+  height: var(--centro);
+  background: rgb(20 32 74 / 0.3);
+}
+
+.eje.motriz::after {
   content: '';
-  grid-column: 5 / -1;
-  grid-row: 3;
-  background: var(--faro);
-  border-radius: 2px 8px 8px 2px;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: -0.4rem;
+  border-radius: 50%;
+  background: #c4ccdf;
+  box-shadow: inset 0 0 0 2px #7a87ab;
 }
 
-.croquis button {
+/* ---------- Las llantas ---------- */
+.plano button {
+  --crece: 1.32;
+  --fila: calc((var(--centro) + var(--ancho)) / 2 + var(--ancho) + var(--hueco));
+  position: absolute;
+  z-index: 1;
+  left: var(--eje);
+  top: calc(50% + var(--lado) * var(--fila));
+  width: var(--largo);
+  height: var(--ancho);
+  margin: calc(var(--ancho) / -2) 0 0 calc(var(--largo) / -2);
   padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: var(--tinta);
+  border-radius: 0.5rem;
+  background: var(--labrado), var(--goma);
   color: #fff;
-  font-size: var(--t-pie);
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-}
-
-.croquis button:hover {
-  background: #34437c;
-}
-
-.croquis button.baja {
-  background: #a2370b;
-}
-
-.croquis button[aria-pressed='true'] {
-  background: var(--faro);
-  color: var(--tinta);
-  box-shadow: 0 0 0 2px var(--tinta);
-}
-
-.croquis button.baja[aria-pressed='true'] {
   box-shadow:
-    0 0 0 2px var(--tinta),
-    inset 0 -5px 0 #a2370b;
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(13 20 51 / 0.6),
+    0 0.3rem 0.5rem -0.1rem rgb(20 32 74 / 0.5);
+  /* El color cambia de una vez: a medio camino el número no se leería. */
+  transition:
+    scale 0.6s var(--resorte),
+    box-shadow 0.3s var(--suave);
+  /* Direccional y tráiler: labrado en línea. */
+  --labrado:
+    linear-gradient(90deg, var(--surco), transparent 20% 80%, var(--surco)),
+    linear-gradient(var(--surco) 0 0) 0 24% / 100% 2px no-repeat,
+    linear-gradient(var(--surco) 0 0) 0 78% / 100% 2px no-repeat;
 }
 
-.leyenda {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0 1.1rem 0.7rem;
-  font-size: var(--t-pie);
-  color: var(--tinta-suave);
+/* Tracción: tacos en los hombros, para agarrar. */
+.plano button[data-grupo='tracción'] {
+  --tacos: repeating-linear-gradient(90deg, var(--surco) 0 2px, transparent 2px 0.36rem);
+  --labrado:
+    linear-gradient(90deg, var(--surco), transparent 20% 80%, var(--surco)),
+    var(--tacos) 0 0 / 100% 24% no-repeat,
+    var(--tacos) 0 100% / 100% 24% no-repeat;
 }
 
-.leyenda::before {
-  content: '';
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 3px;
-  background: #a2370b;
+.plano button.adentro {
+  --fila: calc((var(--centro) + var(--ancho)) / 2);
 }
 
-.vida {
-  padding: 0.8rem 1.1rem 1rem;
-  border-top: 1px solid var(--linea);
+.plano button[data-grupo='direccional'] {
+  --fila: calc(var(--centro) / 2 + var(--ancho) * 1.12);
 }
 
-.vida h3 {
-  font-size: 1.0625rem;
-  font-weight: 650;
+.plano button.baja {
+  --surco: #7d2503;
+  background: var(--labrado), var(--alerta);
+  color: #fff;
 }
 
-.vida dl {
+/* La marca de alerta: no depende del color. */
+.plano button.baja::after,
+.leyenda::before,
+.vida.baja .nota::before {
+  content: '!';
   display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 0.2rem 1rem;
-  margin-top: 0.5rem;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--alerta);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--alerta);
 }
 
-.vida dl div {
-  display: flex;
-  flex-direction: column-reverse;
+.plano button.baja::after {
+  position: absolute;
+  left: -0.5rem;
+  top: calc(50% + var(--lado) * var(--ancho) / 2 - 0.525rem);
 }
 
-.vida dt {
-  font-size: var(--t-pie);
-  color: var(--tinta-suave);
+@media (hover: hover) {
+  .plano button:hover {
+    z-index: 4;
+    background: var(--labrado), #33438a;
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 0.8rem 1.1rem -0.2rem rgb(20 32 74 / 0.6);
+  }
+
+  .plano button.baja:hover {
+    background: var(--labrado), #a43206;
+    color: #fff;
+  }
 }
 
-.vida dd {
-  font-size: 1.375rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+.plano button[aria-pressed='true'] {
+  z-index: 3;
+  scale: var(--elegida);
+  --surco: #f0a91e;
+  background: var(--labrado), var(--faro);
+  color: var(--tinta);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 0 0 2px var(--tinta),
+    0 0.5rem 0.9rem rgb(20 32 74 / 0.45);
 }
 
-.vida .nota {
-  margin-top: 0.5rem;
-  min-height: 1.4em;
+@media (hover: hover) {
+  .plano button[aria-pressed='true']:hover {
+    z-index: 4;
+    scale: calc(var(--elegida) + 0.12);
+    background: var(--labrado), var(--faro-fuerte);
+    color: var(--tinta);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 0 0 2px var(--tinta),
+      0 0.8rem 1.1rem -0.1rem rgb(20 32 74 / 0.55);
+  }
+}
+
+.plano button:focus-visible {
+  z-index: 5;
+}
+
+/*
+ * Al llegar a Guaduas las llantas entran rodando desde la cola y cada una frena
+ * en su puesto, en orden: 22 en unos 800 milisegundos.
+ */
+.por-llegar :is(.plano button, .viene) {
+  opacity: 0;
+}
+
+.llegando .plano button {
+  animation: a-su-puesto 0.46s cubic-bezier(0.3, 0.7, 0.3, 1.12) calc(var(--orden) * 16ms) backwards;
+}
+
+@keyframes a-su-puesto {
+  from {
+    opacity: 0;
+    translate: calc(-3rem - var(--eje));
+  }
+
+  18% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Medidas ---------- */
+@container (max-width: 18rem) {
+  .plano {
+    --m: 1.16rem;
+  }
+
+  .techo {
+    display: none;
+  }
+}
+
+@container (min-width: 25rem) {
+  .plano {
+    --elegida: 1.32;
+  }
 }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
   (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
-  .croquis {
-    grid-template-rows: repeat(2, 1.7rem) 0.9rem repeat(2, 1.7rem);
-    padding-block: 0.85rem 0.7rem;
+  .plano {
+    --ancho: 1.5rem;
+    --centro: 1.7rem;
+    --hueco: 0.15rem;
+    --aire: 2rem;
   }
+}
 
-  .vida {
-    padding-block: 0.6rem 0.7rem;
-  }
-
-  .vida dl,
-  .vida .nota {
-    margin-top: 0.3rem;
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 690px) {
+  .plano {
+    --centro: 1.25rem;
+    --aire: 1.5rem;
   }
 }

@@ -1,63 +1,219 @@
-/* Llegada */
-#llegada .toma {
-  position: relative;
-  align-content: start;
-  padding-top: clamp(4.5rem, 10svh, 7rem);
+/*
+ * Llegada: el último cuadro de la página es el mensaje, completo y quieto.
+ * La sección mide una pantalla exacta, así que en el último píxel del scroll
+ * no falta ni sobra nada.
+ */
+#llegada {
+  min-height: 100svh;
 }
 
+#llegada .toma {
+  position: relative;
+  align-content: center;
+  padding-block: 1.5rem calc(var(--ruta) + 1.5rem);
+}
+
+/* Bruma de la mañana detrás del texto. */
 #llegada .toma::before {
   width: 100%;
-  inset: 0 0 auto;
-  height: 66svh;
-  background: linear-gradient(rgb(var(--bruma) / 0.62) 45%, rgb(var(--bruma) / 0));
-  mask-image: linear-gradient(transparent, #000 25%);
+  inset: 0 0 var(--ruta);
+  background: linear-gradient(transparent, rgb(var(--bruma) / 0.88) 16%, rgb(var(--bruma) / 0.88) 74%, transparent);
+  mask-image: none;
 }
 
 .cierre {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-  max-width: 72rem;
+  gap: 2.6rem;
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
 }
 
-.cierre h2 {
-  font-size: var(--t-portada);
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-}
-
-.cierre > div:last-child {
-  padding-top: 0.6rem;
-}
-
-.cierre > div {
+.valla {
   display: grid;
-  align-content: start;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.4rem 3rem;
+}
+
+.valla h2 {
+  grid-column: 1 / -1;
+  font-size: clamp(3rem, 8.6vw, 8.2rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+
+.valla h2 span {
+  white-space: nowrap;
+}
+
+.valla .guia {
+  max-width: 46ch;
+  text-wrap: balance;
+}
+
+.quienes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2.4rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.quienes .boton {
+  min-height: 2.8rem;
+  padding: 0.5rem 1.35rem;
+  white-space: nowrap;
 }
 
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   #llegada .toma {
-    padding-top: 5rem;
-    padding-bottom: 62svh;
-  }
-
-  #llegada .toma::before {
-    width: 100%;
-    inset: 0 0 52svh;
-    height: auto;
-    background: linear-gradient(transparent, rgb(var(--bruma) / 0.94) 9svh, rgb(var(--bruma) / 0.94) calc(100% - 9svh), transparent);
-    mask-image: none;
+    min-height: 100svh;
+    padding-block: 1rem calc(var(--ruta) + 1rem);
   }
 
   .cierre {
-    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    max-width: 34rem;
+  }
+
+  .valla,
+  .quienes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .valla h2 {
+    font-size: clamp(2.9rem, min(17.4vw, 15svh), 9rem);
+  }
+
+  .valla h2 span {
+    display: block;
+  }
+
+  .valla .guia {
+    font-size: clamp(1rem, min(4.6vw, 3svh), 1.75rem);
+    line-height: 1.36;
+  }
+
+  .quienes {
+    font-size: clamp(0.8125rem, min(3.75vw, 2.2svh), 1.2rem);
+    line-height: 1.36;
+    gap: 0.6rem;
   }
 }
 
-@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
-  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
-  .cierre h2 {
-    font-size: clamp(2.6rem, 1rem + 4.2vw, 4.4rem);
+@media (max-width: 359px), (max-width: 899px) and (max-height: 700px) {
+  .cierre {
+    gap: 0.7rem;
+  }
+
+  .valla h2 {
+    font-size: clamp(2.9rem, 16vw, 4rem);
+  }
+
+  .valla {
+    gap: 0.6rem;
+  }
+
+  .valla .boton {
+    min-height: 3rem;
+  }
+
+  .quienes .boton {
+    min-height: 2.5rem;
+  }
+}
+
+/*
+ * Montada: con la escena andando, el mensaje va pegado al costado del tráiler.
+ * src/scripts/llegada.ts pone las medidas de la lámina, la matriz que la sigue
+ * y --puesto, que va de 0 a 1 mientras gira la valla.
+ */
+.con-escena #llegada.montada {
+  --pasa: calc((var(--puesto, 0) * 1.6 - 0.62) / 0.6);
+}
+
+.con-escena #llegada.montada :is(a, h2, p) {
+  pointer-events: none;
+}
+
+.con-escena #llegada.montada.puesta :is(a, h2, p) {
+  pointer-events: auto;
+}
+
+.con-escena #llegada.montada .toma::before {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--lamina-y);
+  background: linear-gradient(rgb(var(--bruma) / 0.62) 60%, rgb(var(--bruma) / 0));
+  opacity: var(--puesto, 0);
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .con-escena #llegada.montada .valla {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--lamina-ancho);
+    height: var(--lamina-alto);
+    transform-origin: 0 0;
+    transform: var(--encuadre);
+    container-type: size;
+    align-content: center;
+    gap: 1.5cqw 3cqw;
+    padding: 0 2.6cqw 0.2cqw;
+    opacity: min(1, var(--puesto, 0) * 6);
+    mask-image: linear-gradient(90deg, #000 calc(var(--pasa) * 100%), transparent calc(var(--pasa) * 100% + 8%));
+  }
+
+  .con-escena #llegada.montada .valla h2 {
+    /* De borde a borde de la lámina. */
+    margin-left: -0.05em;
+    font-size: 10.8cqw;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+
+  .con-escena #llegada.montada .valla .guia {
+    max-width: none;
+    font-size: max(1rem, 1.9cqw);
+  }
+
+  .con-escena #llegada.montada .valla .boton {
+    min-height: 3.1em;
+    padding: 0.7em 1.7em;
+    font-size: max(1.0625rem, 1.4cqw);
+  }
+
+  .con-escena #llegada.montada .quienes {
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--lamina-y);
+    align-content: center;
+    padding: 0 var(--margen);
+    opacity: calc(var(--puesto, 0) * 2 - 1);
+  }
+}
+
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .con-escena #llegada.montada .toma::before {
+    display: none;
+  }
+
+  .con-escena #llegada.montada .cierre {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--lamina-ancho);
+    max-width: none;
+    height: var(--lamina-alto);
+    align-content: space-evenly;
+    padding: 0 var(--margen);
+    transform-origin: 0 0;
+    transform: var(--encuadre);
+    opacity: calc(var(--puesto, 0) * 2 - 1);
   }
 }

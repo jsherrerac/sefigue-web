@@ -4,24 +4,22 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  Color,
-  ConeGeometry,
-  CylinderGeometry,
   DoubleSide,
   Group,
-  InstancedBufferGeometry,
-  InstancedBufferAttribute,
   type IUniform,
   Mesh,
   PlaneGeometry,
   Points,
   ShaderMaterial,
   SphereGeometry,
-  Vector2,
   Vector4,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ALTURA_GLSL, COMUN_GLSL, LUZ_GLSL } from './glsl';
+import { arboles } from './arboles';
+import { CAMINO_GLSL } from './camino';
+import { ALTURA_GLSL, COMUN_GLSL, LUZ_GLSL, SUELO_GLSL } from './glsl';
+import { matas } from './matas';
+import { enPuestos, PUESTO_GLSL } from './puestos';
 
 type Uniformes = Record<string, IUniform>;
 
@@ -54,51 +52,36 @@ function rejilla(x0: number, x1: number, z0: number, z1: number, celda: number) 
   return g;
 }
 
-function terreno(U: Uniformes, geo: BufferGeometry, celda: number, hueco: Vector4 | null) {
+/** El relieve y, con `orilla`, las fajas de tierra que van pegadas al asfalto. */
+function terreno(U: Uniformes, geo: BufferGeometry, celda: number, hueco: Vector4 | null, orilla = false) {
   const mat = new ShaderMaterial({
-    uniforms: { ...U, uCelda: { value: celda }, uHueco: { value: hueco ?? new Vector4(1, 0, 1, 0) } },
+    uniforms: {
+      ...U,
+      uCelda: { value: celda },
+      uHueco: { value: hueco ?? new Vector4(1, 0, 1, 0) },
+      uOrilla: { value: orilla ? 1 : 0 },
+    },
     vertexShader: /* glsl */ `
       ${COMUN_GLSL} ${ALTURA_GLSL}
-      uniform float uCelda;
+      uniform float uCelda, uOrilla;
       varying vec3 vP;
       void main() {
-        float x = position.x - mod(uS, uCelda);
+        float x = position.x - mod(uS, uCelda), X = x + uS;
         float z = position.z - mod(uOrigen.x, uCelda);
-        vP = vec3(x, altura(x, z, uCelda), z);
+        vP = uOrilla > 0.5
+          ? vec3(x, caminoY(X) - uOrigen.y + position.y, caminoZ(X) - uOrigen.x + position.z)
+          : vec3(x, altura(x, z, uCelda), z);
         gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      ${COMUN_GLSL} ${ALTURA_GLSL} ${LUZ_GLSL}
+      ${COMUN_GLSL} ${CAMINO_GLSL} ${LUZ_GLSL} ${SUELO_GLSL}
       uniform vec4 uHueco;
-      uniform float uCelda;
       varying vec3 vP;
       void main() {
         if (vP.x > uHueco.x && vP.x < uHueco.y && vP.z > uHueco.z && vP.z < uHueco.w) discard;
         vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
         if (n.y < 0.0) n = -n;
-        float X = vP.x + uS, Z = vP.z + uOrigen.x;
-        float d = Z - caminoZ(X);
-
-        // Potreros: retazos de distinto verde, como se ven las laderas.
-        float retazo = azar(floor(vec2(X * 0.013 + ruido(vec2(X, Z) * 0.012) * 2.0, Z * 0.019)));
-        vec3 verde = uVerde * (0.80 + 0.36 * retazo);
-        verde = mix(verde, verde * vec3(1.14, 1.0, 0.82), step(0.72, retazo));
-        vec3 roca = mix(uVerde, uSombra, 0.5) * vec3(1.08, 0.98, 0.95);
-        vec3 tinta = mix(verde, roca, smoothstep(0.30, 0.55, 1.0 - n.y));
-
-        float sol = max(dot(n, uSolDir), 0.0) * uSol;
-        float claro = clamp(0.20 + n.y * 0.26 + sol * 0.75, 0.0, 1.0);
-        vec3 c = mix(uSombra, tinta, claro) * mix(vec3(1.0), uSolColor * 1.16, sol * 0.6);
-
-        float borde = 1.0 - smoothstep(5.0, 9.0, abs(d) + ruido(vec2(X, Z) * 0.8) * 1.6);
-        c = mix(c, mix(uSombra, vec3(0.62, 0.58, 0.52), 0.18 + 0.5 * uSol), borde * 0.7);
-
-        #ifdef CERCA
-          c *= 1.0 - 0.62 * sombraMula(vP) * uSol;
-          c *= 1.0 - 0.6 * contactoMula(vP);
-          c += tinta * luzFarolas(vP) * 1.5;
-        #endif
-        gl_FragColor = vec4(conGrano(conNiebla(c, vP)), 1.0);
+        gl_FragColor = vec4(conGrano(conNiebla(suelo(vP, n), vP)), 1.0);
       }`,
     defines: hueco ? {} : { CERCA: '' },
   });
@@ -157,7 +140,7 @@ function cieloMesh(U: Uniformes) {
   return m;
 }
 
-const CINTA = { x0: -170, x1: 640, paso: 2.5 };
+const CINTA = { x0: -420, x1: 640, paso: 2.5 };
 
 function cinta(perfil: ReadonlyArray<readonly [d: number, y: number]>) {
   const n = Math.round((CINTA.x1 - CINTA.x0) / CINTA.paso);
@@ -189,16 +172,21 @@ const VERTICE_CINTA = /* glsl */ `
   }`;
 
 function carretera(U: Uniformes) {
+  // La orilla sale del asfalto y baja hasta meterse en el relieve.
+  const fajas = [
+    cinta([[-7.7, -0.42], [-6.3, -0.03], [-4.2, -0.03]]),
+    cinta([[4.2, -0.03], [6.3, -0.03], [7.7, -0.42]]),
+  ];
+  const orilla = terreno(U, mergeGeometries(fajas)!, CINTA.paso, null, true);
+
   const asfalto = new Mesh(
     cinta([
-      [-6.8, -0.05],
-      [-5.4, 0],
-      [5.4, 0],
-      [6.8, -0.05],
+      [-6.4, 0],
+      [6.4, 0],
     ]),
     new ShaderMaterial({
       uniforms: U,
-      side: DoubleSide,
+      transparent: true,
       vertexShader: VERTICE_CINTA,
       fragmentShader: /* glsl */ `
         ${COMUN_GLSL} ${LUZ_GLSL}
@@ -233,7 +221,11 @@ function carretera(U: Uniformes) {
           vec3 o = aMula(vP);
           float cola = exp(-pow(max(-9.6 - o.x, 0.0) * 0.42, 1.2)) * step(o.x, -9.4) * exp(-o.z * o.z * 0.35);
           c += tinta * vec3(1.0, 0.10, 0.06) * cola * uFarolas * 1.5;
-          gl_FragColor = vec4(conGrano(conNiebla(c, vP)), 1.0);
+
+          // La berma se desmorona: el asfalto acaba en mordiscos y se le asoma la tierra.
+          float corte = abs(d) + (ruido(vVia * 0.7) - 0.5) * 0.9 + (ruido(vVia * 3.3) - 0.5) * 0.45;
+          float tierra = max(smoothstep(5.52, 5.78, corte), 0.45 * smoothstep(4.5, 5.6, corte));
+          gl_FragColor = vec4(conGrano(conNiebla(c, vP)), 1.0 - tierra);
         }`,
     }),
   );
@@ -268,37 +260,13 @@ function carretera(U: Uniformes) {
         }`,
     }),
   );
+  // Se funde con la orilla, así que va antes que todo lo demás que es transparente.
+  asfalto.renderOrder = -1;
   const g = new Group();
-  for (const m of [asfalto, baranda]) {
+  for (const m of [orilla, asfalto, baranda]) {
     m.frustumCulled = false;
     g.add(m);
   }
-  return g;
-}
-
-/**
- * Cosas repetidas a los lados de la vía. Cada copia tiene un puesto fijo en el
- * camino; cuando queda atrás reaparece adelante con otro azar.
- */
-const PUESTO_GLSL = /* glsl */ `
-  uniform float uLargo;
-  attribute float aPuesto;
-  void puesto(out float X, out vec2 semilla) {
-    float Xi = aPuesto * uLargo;
-    float k = floor((uS + uLargo * 0.5 - Xi) / uLargo);
-    X = Xi + k * uLargo;
-    semilla = vec2(floor(aPuesto * 1024.0), mod(k, 512.0));
-  }`;
-
-function enPuestos(geo: BufferGeometry, n: number) {
-  const g = new InstancedBufferGeometry();
-  g.index = geo.index;
-  for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a as BufferAttribute);
-  g.setAttribute(
-    'aPuesto',
-    new InstancedBufferAttribute(new Float32Array(Array.from({ length: n }, (_, i) => i / n)), 1),
-  );
-  g.instanceCount = n;
   return g;
 }
 
@@ -314,8 +282,8 @@ function postes(U: Uniformes, geo: BufferGeometry, cadaMetros: number, d: number
         varying vec3 vP, vN;
         varying float vY;
         void main() {
-          float X; vec2 s;
-          puesto(X, s);
+          float X, vuelta;
+          puesto(X, vuelta);
           vY = position.y;
           vN = normal;
           vP = vec3(X - uS, caminoY(X) - uOrigen.y, caminoZ(X) - uOrigen.x + ${d.toFixed(2)}) + position;
@@ -337,127 +305,6 @@ function postes(U: Uniformes, geo: BufferGeometry, cadaMetros: number, d: number
             extra = ojo * vec3(1.0, 0.62, 0.16) * (0.35 + 1.2 * uFarolas * smoothstep(-4.0, 14.0, vP.x) * (1.0 - smoothstep(60.0, 130.0, vP.x)));
           #endif
           vec3 c = tinta * luz * 1.1 + tinta * luzFarolas(vP) * 1.6 + extra;
-          gl_FragColor = vec4(conNiebla(c, vP), 1.0);
-        }`,
-    }),
-  );
-  m.frustumCulled = false;
-  return m;
-}
-
-/** Marca una pieza de árbol: 0 tronco, 1 hoja. */
-function pieza(g: BufferGeometry, hoja: number) {
-  const s = g.index ? g.toNonIndexed() : g;
-  s.deleteAttribute('uv');
-  s.computeVertexNormals();
-  const n = s.attributes.position!.count;
-  s.setAttribute('aHoja', new BufferAttribute(new Float32Array(n).fill(hoja), 1));
-  return s;
-}
-
-/** Ciprés de la sabana: conos en pisos, un poco torcidos. */
-function cipres() {
-  const partes = [pieza(new CylinderGeometry(0.07, 0.15, 2, 5).translate(0, 1, 0), 0)];
-  const pisos = 6;
-  for (let i = 0; i < pisos; i++) {
-    const t = i / (pisos - 1);
-    const radio = 1.35 * (1 - t) + 0.34;
-    partes.push(
-      pieza(
-        new ConeGeometry(radio, 2.5 - t * 0.5, 7)
-          .rotateY(i * 1.3)
-          .rotateZ(Math.sin(i * 4.1) * 0.06)
-          .translate(Math.sin(i * 2.2) * 0.07, 2.1 + i * 1.22, 0),
-        1,
-      ),
-    );
-  }
-  return mergeGeometries(partes)!;
-}
-function yarumo() {
-  const partes = [pieza(new CylinderGeometry(0.1, 0.17, 5, 5).translate(0, 2.5, 0), 0)];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    partes.push(
-      pieza(
-        new ConeGeometry(1.15, 0.42, 6)
-          .rotateX(0.35)
-          .rotateY(a)
-          .translate(Math.sin(a) * 1.35, 5 + (i % 2) * 0.55, Math.cos(a) * 1.35),
-        1,
-      ),
-    );
-  }
-  partes.push(pieza(new ConeGeometry(1.2, 0.5, 6).translate(0, 5.8, 0), 1));
-  return mergeGeometries(partes)!;
-}
-function palma() {
-  const partes = [pieza(new CylinderGeometry(0.12, 0.2, 8.5, 5).translate(0, 4.25, 0), 0)];
-  for (let i = 0; i < 9; i++) {
-    const hoja = new PlaneGeometry(0.62, 3.4, 1, 4).translate(0, 1.7, 0);
-    const p = hoja.attributes.position!;
-    for (let j = 0; j < p.count; j++) {
-      const t = p.getY(j) / 3.4;
-      p.setX(j, p.getX(j) * (1 - t * 0.8) * (t < 0.02 ? 0.4 : 1));
-      p.setZ(j, t * t * 1.9);
-    }
-    hoja.rotateX(0.75 + (i % 3) * 0.22).rotateY((i / 9) * Math.PI * 2 + i).translate(0, 8.4, 0);
-    partes.push(pieza(hoja, 1));
-  }
-  return mergeGeometries(partes)!;
-}
-
-/** Los árboles cambian con la altura: ciprés arriba, yarumo en medio, palma en Honda. */
-function arboles(U: Uniformes, geo: BufferGeometry, n: number, desde: number, hasta: number, tono: Color) {
-  const m = new Mesh(
-    enPuestos(geo, n),
-    new ShaderMaterial({
-      uniforms: { ...U, uLargo: { value: 420 }, uFranja: { value: new Vector2(desde, hasta) }, uTono: { value: tono } },
-      side: DoubleSide,
-      vertexShader: /* glsl */ `
-        ${COMUN_GLSL} ${ALTURA_GLSL} ${PUESTO_GLSL}
-        uniform vec2 uFranja;
-        attribute float aHoja;
-        varying vec3 vP, vN;
-        varying float vHoja, vAzar;
-        void main() {
-          float X; vec2 s;
-          puesto(X, s);
-          float a = azar(s + 1.3), b = azar(s + 7.9), e = azar(s + 15.1);
-          float corte = uBajada + (e - 0.5) * 0.22;
-          float hay = step(uFranja.x, corte) * step(corte, uFranja.y);
-          if (hay < 0.5) { vP = vec3(0.0); vN = normal; vHoja = 0.0; vAzar = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-          float d = a < 0.68 ? -mix(10.0, 95.0, b * sqrt(b)) : mix(40.0, 120.0, b);
-          float talla = mix(0.55, 1.15, azar(s + 21.0)) * hay;
-          float giro = e * 6.283;
-          mat2 R = mat2(cos(giro), sin(giro), -sin(giro), cos(giro));
-          vec3 q = position * talla;
-          q.xz = R * q.xz;
-          q.x += sin(uTiempo * 1.3 + s.x) * 0.018 * q.y;
-          vN = normal; vN.xz = R * vN.xz;
-          float x = X - uS;
-          float z = caminoZ(X) - uOrigen.x + d;
-          vP = vec3(x, altura(x, z, 1.25) - 0.25, z) + q;
-          vHoja = aHoja;
-          vAzar = azar(s + 33.0);
-          gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
-        }`,
-      fragmentShader: /* glsl */ `
-        ${COMUN_GLSL} ${LUZ_GLSL}
-        uniform vec3 uTono;
-        varying vec3 vP, vN;
-        varying float vHoja, vAzar;
-        void main() {
-          vec3 n = normalize(vN);
-          vec3 v = normalize(cameraPosition - vP);
-          if (dot(n, v) < 0.0) n = -n;
-          vec3 hoja = uVerde * uTono * (0.72 + 0.4 * vAzar);
-          vec3 tinta = mix(mix(uSombra, vec3(0.62, 0.55, 0.48), 0.42), hoja, vHoja);
-          float sol = max(dot(n, uSolDir), 0.0) * uSol;
-          float traspasa = pow(max(dot(-v, uSolDir), 0.0), 3.0) * uSol * vHoja;
-          vec3 c = mix(uSombra, tinta, clamp(0.28 + 0.22 * n.y + sol * 0.8, 0.0, 1.0));
-          c += tinta * uSolColor * (sol * 0.22 + traspasa * 0.5);
-          c += tinta * luzFarolas(vP) * 1.4;
           gl_FragColor = vec4(conNiebla(c, vP), 1.0);
         }`,
     }),
@@ -539,8 +386,8 @@ function marDeNubes(U: Uniformes) {
         varying vec3 vP;
         void main() {
           vec2 q = vec2(vP.x + uS, vP.z + uOrigen.x) * vec2(0.0052, 0.0085) + vec2(uTiempo * 0.006, 0.0);
-          float n = fbm(q + fbm(q * 0.7 + 5.0) * 1.1);
-          float n2 = fbm(q + vec2(uSolDir.x, uSolDir.z) * 0.14 + fbm(q * 0.7 + 5.0) * 1.1);
+          q += fbm(q * 0.7 + 5.0) * 1.1;
+          float n = fbm(q), n2 = fbm(q + uSolDir.xz * 0.14);
           float lejos = length(vP.xz - cameraPosition.xz);
           float a = smoothstep(0.34, 0.66, n) * uNubes * smoothstep(60.0, 210.0, lejos);
           a *= smoothstep(-60.0, -110.0, vP.z);
@@ -658,10 +505,8 @@ export function crearPaisaje(U: Uniformes, { liviano }: Detalle) {
   g.add(carretera(U));
   g.add(postes(U, new BoxGeometry(0.12, 0.8, 0.1).translate(0, 0.4, 0), 4, -6.1, false));
   g.add(postes(U, new BoxGeometry(0.1, 0.98, 0.12).translate(0, 0.49, 0), 15, 6.5, true));
-  const n = liviano ? 70 : 150;
-  g.add(arboles(U, cipres(), n, -1, 0.42, new Color(0.74, 0.92, 0.98)));
-  g.add(arboles(U, yarumo(), Math.round(n * 0.8), 0.3, 0.86, new Color(1.08, 1.1, 0.98)));
-  g.add(arboles(U, palma(), Math.round(n * 0.7), 0.66, 2, new Color(0.96, 1.05, 0.72)));
+  g.add(arboles(U, c1, liviano));
+  g.add(matas(U, c1, liviano));
   g.add(marDeNubes(U));
   g.add(pueblos(U, liviano ? 420 : 840));
   g.add(aves(U));

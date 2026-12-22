@@ -55,6 +55,10 @@ export interface HojaDeVida {
 
 export const LIMITE_KM = 40_000;
 
+/** El arco de la hoja de vida: 50 rayas de 2.500 km. Ninguna llanta pasa de 125.000. */
+export const KM_POR_MARCA = 2_500;
+export const MARCAS = 50;
+
 /** Datos inventados pero coherentes: el costo sale de precio ÷ km, como en el sistema. */
 export function hojaDeVida(numero: number): HojaDeVida {
   const mezcla = (k: number) => {
@@ -78,7 +82,7 @@ export function hojaDeVida(numero: number): HojaDeVida {
 /** La que aparece elegida al llegar: posición 6, tracción derecha, por fuera. */
 export const LLANTA_INICIAL = 5;
 
-const miles = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+export const miles = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 /** Los textos del panel para la llanta i (contando desde 0). */
 export function describir(i: number) {

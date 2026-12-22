@@ -1,0 +1,56 @@
+---
+/**
+ * Un precinto de guaya. La guaya sale de un lado del precinto anterior y entra
+ * por el mismo lado de este; los lados se turnan y así una sola guaya amarra
+ * los cinco. Los degradados están una sola vez, en Bitacora.astro.
+ */
+import '../estilos/precinto.css';
+
+interface Props {
+  numero: string;
+  indice: number;
+  ultimo: boolean;
+}
+
+const { numero, indice, ultimo } = Astro.props;
+const lado = indice % 2 === 0 ? 'izquierda' : 'derecha';
+/* La primera baja del borde del panel; las demás dan la vuelta desde el precinto de arriba. */
+const vuelta = indice === 0 ? 'M19 0C19 58 14 100 0 100' : 'M0 0C26 0 26 100 0 100';
+---
+
+<svg class:list={['guaya', lado, { primera: indice === 0 }]} viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
+  <g>
+    <path class="borde" d={vuelta}></path>
+    <path class="acero" d={vuelta}></path>
+    <path class="trenza" d={vuelta}></path>
+    <path class="punta" d="M4.5 100H0"></path>
+  </g>
+</svg>
+{
+  ultimo && (
+    <svg class="remate" viewBox="0 0 20 40" aria-hidden="true">
+      <path class="borde" d="M0 6C9 6 15 12 14 31" />
+      <path class="acero" d="M0 6C9 6 15 12 14 31" />
+      <path class="trenza" d="M0 6C9 6 15 12 14 31" />
+      <path class="punta" d="M14.3 27L14 34" />
+    </svg>
+  )
+}
+<span class="cuerpo">
+  <svg viewBox="0 0 132 40" aria-hidden="true">
+    <rect x="0" y="12.5" width="14" height="15" rx="4" fill="url(#precinto-metal)"></rect>
+    <rect x="118" y="12.5" width="14" height="15" rx="4" fill="url(#precinto-metal)"></rect>
+    <rect class="plastico" x="7" y="2" width="118" height="36" rx="13"></rect>
+    <rect class="roto" x="7" y="2" width="118" height="36" rx="13"></rect>
+    <rect x="7" y="2" width="118" height="36" rx="13" fill="url(#precinto-volumen)"></rect>
+    <path class="estrias" d="M13.5 14.5v11M17.5 12.5v15M114.5 12.5v15M118.5 14.5v11"></path>
+    <rect class="ventana" x="21" y="7.8" width="90" height="24.6" rx="8"></rect>
+    <path class="filo" d="M28.5 32.3h75"></path>
+    <path class="brillo" d="M19 5.4h58M83 5.4h4"></path>
+    <path class="grieta" d="M110 1.5l-3.5 8 6.5 5-6 8 5.5 5-4 11"></path>
+    <g clip-path="url(#precinto-forma)">
+      <path class="destello" d="M-34 0h22l-12 40h-22z" fill="url(#precinto-destello)"></path>
+    </g>
+  </svg>
+  <span class="sello"><span>{numero}</span></span>
+</span>

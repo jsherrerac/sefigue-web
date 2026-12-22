@@ -1,6 +1,7 @@
 import {
   type IUniform,
   PerspectiveCamera,
+  Quaternion,
   Raycaster,
   Scene,
   Vector2,
@@ -25,18 +26,38 @@ export interface Mundo {
   detener(si: boolean): void;
   /** Punto en la pantalla del documento o la llanta elegida, o null si no aplica. */
   ancla(): { x: number; y: number; de: 'documento' | 'llanta'; fuerza: number } | null;
+  /** El costado del tráiler, donde va el mensaje de la llegada. */
+  valla(): Valla;
   alTocar: ((que: { documento?: number; llanta?: number }) => void) | null;
   alCuadro: (() => void) | null;
   destruir(): void;
 }
 
+export interface Valla {
+  /** Sus esquinas en la pantalla ahora, desde arriba a la izquierda y como el reloj. */
+  esquinas: ReadonlyArray<readonly [number, number]>;
+  /** Dónde queda y cuánto mide con la mula parqueada y el mouse en el centro. */
+  reposo: { x: number; y: number; ancho: number; alto: number };
+  /** Cuánto ha girado la valla, de 0 a 1. */
+  fuerza: number;
+}
+
 const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
+const limitar = (k: number) => Math.min(Math.max(k, 0), 1);
 const suavizar = (k: number) => k * k * (3 - 2 * k);
+/** Parte del último tramo en la que la mula ya llegó: de ahí al final del scroll nada se mueve. */
+const LLEGA = 0.74;
 
 export interface Opciones {
   quieto?: boolean;
   /** Avance de la construcción, de 0 a 1. */
   alAvanzar?: (parte: number) => void;
+}
+
+/** Estacionarias: nueve guiños de poco más de un segundo y quedan prendidas. */
+function guino(t: number) {
+  const s = t < 9.9 ? t % 1.1 : Math.min(t - 9.9, 0.5);
+  return s < 0.55 ? limitar(s / 0.07) : 1 - limitar((s - 0.55) / 0.14);
 }
 
 /** Suelta el hilo un momento para que la pantalla de carga se siga moviendo. */
@@ -100,12 +121,21 @@ export async function crearMundo(
   let llanta = LLANTA_INICIAL;
   let roto = -1;
   let paneo = 0;
+  let parqueada = 0;
+  let ocio = 0;
+  let antes = 0;
+  let valla = 0;
+  const cabeceo = { x: 0, v: 0 };
   const raton = new Vector2();
   const ratonSuave = new Vector2();
   const estado = { vidrio: 0, separadas: 0 };
   const desde = new Vector3();
   const hacia = new Vector3();
   const tmp = new Vector3();
+
+  /** Metros de alto que se ven en una toma que se ajusta a la pantalla. */
+  const altoVisible = ({ caben: [w, h] = [0, 0] }: Toma) => Math.max((w * alto) / ancho, h);
+  const distancia = (t: Toma) => altoVisible(t) / (2 * Math.tan((t.angulo * Math.PI) / 360));
 
   function mezclaTomas(a: Toma, b: Toma, k: number) {
     const m = (x: readonly number[], y: readonly number[], i: number) => mezclar(x[i]!, y[i]!, k);
@@ -114,7 +144,7 @@ export async function crearMundo(
     const polar = (t: Toma) => {
       const x = t.desde[0] - t.hacia[0];
       const z = t.desde[2] - t.hacia[2];
-      return [Math.hypot(x, z), Math.atan2(z, x)] as const;
+      return [t.caben ? distancia(t) : Math.hypot(x, z), Math.atan2(z, x)] as const;
     };
     const [ra, ga] = polar(a);
     const [rb, gb] = polar(b);
@@ -135,7 +165,10 @@ export async function crearMundo(
     if (abierta) entrada = Math.min(1, entrada + dt / 3.4);
 
     const i = Math.min(Math.floor(p), PARADAS_3D.length - 2);
-    const k = suavizar(Math.min(Math.max(p - i, 0), 1));
+    const enLlegada = i === PARADAS_3D.length - 2;
+    const k = suavizar(limitar((p - i) / (enLlegada ? LLEGA : 1)));
+    // Cuánto se ha llegado a la última parada: 1 es parqueada.
+    const fin = enLlegada ? k : 0;
     const A = PARADAS_3D[i]!;
     const B = PARADAS_3D[i + 1]!;
     const de = (c: { [K in keyof Parada3D]: Parada3D[K] extends number ? K : never }[keyof Parada3D]) =>
@@ -166,11 +199,22 @@ export async function crearMundo(
     const encendido = Math.min(1, Math.max(0, (entrada - 0.1) * 9));
     U.uFarolas.value = encendido * mezclar(0.16, 1, Math.min(1, amb.noche * 1.3));
 
-    // Al frenar se detiene todo: la mula, las nubes, los árboles y las aves.
-    marcha += ((parado || !abierta ? 0 : 1) - marcha) * (1 - Math.exp(-dt * 1.6));
-    if (parado && marcha < 0.002) marcha = 0;
+    // Al frenar se detiene todo: la mula, las nubes, los árboles y las aves. Parqueada y
+    // sin que nadie toque nada, el viento también descansa y la escena deja de dibujar.
+    parqueada = fin === 1 ? parqueada + dt : 0;
+    ocio = fin === 1 ? ocio + dt : 0;
+    const anda = !parado && abierta && ocio < 25;
+    marcha += ((anda ? 1 : 0) - marcha) * (1 - Math.exp(-dt * 1.6));
+    if (!anda && marcha < 0.002) marcha = 0;
     tiempo += dt * marcha;
-    const avance = de('velocidad') * marcha * dt;
+    // De Guaduas a Honda coge impulso y llega frenando.
+    const rapidez = (de('velocidad') + 12 * Math.sin(Math.PI * fin)) * marcha;
+    const avance = rapidez * dt;
+    // Al frenar la trompa se clava; al detenerse, la cabina rebota y se asienta.
+    const jalon = Math.min(Math.max((rapidez - antes) / dt, -12), 12);
+    antes = rapidez;
+    cabeceo.v += (0.15 * jalon - 60 * cabeceo.x - 5 * cabeceo.v) * dt;
+    cabeceo.x += cabeceo.v * dt;
     U.uS.value += avance;
     if (U.uS.value > 40000) U.uS.value -= 38000;
     U.uTiempo.value = tiempo;
@@ -183,12 +227,19 @@ export async function crearMundo(
     mula.raiz.position.set(0, 0, CARRIL);
     mula.raiz.rotation.set(0, giro, pendienteEn(s), 'YZX');
     U.uGiroMula.value.set(Math.cos(giro), Math.sin(giro));
-    const vibra = marcha * (Math.sin(tiempo * 11) * 0.006 + Math.sin(tiempo * 4.3) * 0.012);
+    const rueda = marcha * limitar((1 - fin) * 8);
+    const vibra = rueda * (Math.sin(tiempo * 11) * 0.006 + Math.sin(tiempo * 4.3) * 0.012);
     mula.cuerpo.position.y = vibra + estado.separadas * 3.1;
-    mula.cuerpo.rotation.x = marcha * Math.sin(tiempo * 1.7) * 0.004;
+    mula.cuerpo.rotation.x = rueda * Math.sin(tiempo * 1.7) * 0.004;
     U.uCuerpo.value = mula.cuerpo.position.y;
+    // La valla gira cuando la cámara ya casi llegó, y nunca tan rápido que no se alcance a ver.
+    const metaValla = enLlegada ? limitar((p - i - LLEGA + 0.2) / 0.2) : 0;
+    valla = quieto ? metaValla : valla + Math.min(Math.max(metaValla - valla, -dt / 1.1), dt / 1.1);
     mula.actualizar({
-      dt, avance, tiempo, documento, llanta,
+      dt, avance, tiempo, documento, llanta, valla,
+      cabeceo: cabeceo.x,
+      estacionarias: limitar((fin - 0.9) * 10),
+      guino: quieto ? 1 : guino(parqueada),
       vidrio: estado.vidrio, separadas: estado.separadas,
       // Las luces rojas solo cuentan algo mientras se ve la bitácora.
       rotoDesde: Math.abs(p - 2) < 0.6 ? roto : -1,
@@ -196,7 +247,9 @@ export async function crearMundo(
 
     // En pantallas angostas se pasa a las tomas verticales, sin salto.
     const proporcion = ancho / alto;
-    const vertical = suavizar(Math.min(1, Math.max(0, (1.12 - proporcion) / 0.3)));
+    // La última toma se escoge con la misma regla del CSS: cabe la lámina entera o un pedazo.
+    const angosta = ancho < 900 || proporcion <= 1 ? 1 : 0;
+    const vertical = mezclar(suavizar(limitar((1.12 - proporcion) / 0.3)), angosta, fin);
     const a = mezclaTomas(A.ancho, B.ancho, k);
     const d1 = desde.clone();
     const h1 = hacia.clone();
@@ -204,7 +257,7 @@ export async function crearMundo(
     desde.lerpVectors(d1, desde, vertical);
     hacia.lerpVectors(h1, hacia, vertical);
     // Entre horizontal y panorámica, retrocede lo justo para que la mula quepa.
-    const falta = Math.max(1, mezclar(1.62 / proporcion, 0.47 / proporcion, vertical));
+    const falta = mezclar(Math.max(1, mezclar(1.62 / proporcion, 0.47 / proporcion, vertical)), 1, fin);
     desde.sub(hacia).multiplyScalar(Math.pow(falta, 0.8)).add(hacia);
 
     // En celular no caben todos los papeles ni las llantas: la cámara va a lo que se elija.
@@ -214,8 +267,13 @@ export async function crearMundo(
     desde.x += paneo;
     hacia.x += paneo;
 
+    // Al llegar, la cámara queda amarrada a la mula: se parquee donde se parquee, se ve de lado.
+    const amarre = new Quaternion().slerp(mula.raiz.quaternion, fin);
+    for (const q of [desde, hacia]) q.sub(mula.raiz.position).applyQuaternion(amarre).add(mula.raiz.position);
+    camara.up.set(0, 1, 0).applyQuaternion(amarre);
+
     if (abierta) ratonSuave.lerp(raton, 1 - Math.exp(-dt * 2.6));
-    desde.x += ratonSuave.x * 1.1;
+    desde.x += ratonSuave.x * mezclar(1.1, 0.4, fin * vertical);
     desde.y = Math.max(1.2, desde.y - ratonSuave.y * 0.5);
     desde.multiplyScalar(1 + 0.16 * (1 - llegada));
     camara.position.copy(desde);
@@ -289,6 +347,7 @@ export async function crearMundo(
   const mover = (ev: PointerEvent) => {
     if (!quieto && ev.pointerType === 'mouse') {
       raton.set((ev.clientX / window.innerWidth) * 2 - 1, (ev.clientY / window.innerHeight) * 2 - 1);
+      ocio = 0;
       despertar();
     }
     if (ev.target === lienzo && ev.pointerType === 'mouse') lienzo.style.cursor = buscar(ev) ? 'pointer' : '';
@@ -311,6 +370,7 @@ export async function crearMundo(
     irA(n, deUna) {
       meta = Math.min(Math.max(n, 0), PARADAS_3D.length - 1);
       if (deUna) p = meta;
+      ocio = 0;
       despertar();
     },
     elegirDocumento(i) {
@@ -346,6 +406,22 @@ export async function crearMundo(
         de: enPapeles ? 'documento' : 'llanta',
         fuerza: Math.min(1, ((enPapeles ? estado.vidrio : estado.separadas) - 0.5) * 2.2),
       };
+    },
+    valla() {
+      const toma = PARADAS_3D.at(-1)![ancho < 900 || ancho <= alto ? 'alto' : 'ancho'];
+      const escala = alto / altoVisible(toma);
+      const { x, y, w, h } = mula.lamina(toma.hacia[0], ancho / escala);
+      const esquinas = ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as const).map(([i, j]) => {
+        mula.enLamina(x + (i * w) / 2, y + (j * h) / 2, tmp).project(camara);
+        return [((tmp.x + 1) / 2) * ancho, ((1 - tmp.y) / 2) * alto] as const;
+      });
+      const reposo = {
+        x: ancho * (0.5 + toma.corrida[0]) + (x - w / 2 - toma.hacia[0]) * escala,
+        y: alto * (0.5 - toma.corrida[1]) - (y + h / 2 - toma.hacia[1]) * escala,
+        ancho: w * escala,
+        alto: h * escala,
+      };
+      return { esquinas, reposo, fuerza: valla };
     },
     alTocar: null,
     alCuadro: null,

@@ -25,7 +25,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DOCUMENTOS } from '../datos/documentos';
 import { POSICIONES } from '../datos/llantas';
-import { costado } from './costado';
+import { costado, lamina, LAMINAS } from './costado';
 import { COMUN_GLSL, LUZ_GLSL } from './glsl';
 import { aRgb, type Rgb } from './paleta';
 import { hoja } from './papel';
@@ -98,7 +98,8 @@ const FRAGMENTO_PINTURA = /* glsl */ `
   varying float vSel;
   uniform float uAlfa;
   #ifdef CON_MAPA
-    uniform sampler2D uMapa;
+    uniform sampler2D uMapa, uReverso;
+    uniform float uValla;
     varying vec2 vUv;
   #endif
   void main() {
@@ -108,8 +109,15 @@ const FRAGMENTO_PINTURA = /* glsl */ `
     vec3 tinta = vColor;
     float alfa = uAlfa;
     #ifdef CON_MAPA
-      vec4 t = texture2D(uMapa, vUv);
-      tinta = t.rgb;
+      // Valla de láminas: cada una da media vuelta cuando le llega la ola y muestra su otra cara.
+      const float LAMINAS = ${LAMINAS.toFixed(1)};
+      float cual = floor(vUv.x * LAMINAS);
+      float vuelta = smoothstep(0.0, 1.0, uValla * 1.6 - cual / LAMINAS * 0.6) * 3.14159265;
+      float ancha = max(abs(cos(vuelta)), 0.02);
+      float lugar = (vUv.x * LAMINAS - cual - 0.5) / ancha;
+      vec2 donde = vec2((cual + 0.5 + lugar) / LAMINAS, vUv.y);
+      tinta = vuelta < 1.5707963 ? texture2D(uMapa, donde).rgb : texture2D(uReverso, donde).rgb;
+      tinta *= mix(0.58, 1.0, ancha) * (abs(lugar) > 0.5 ? 0.3 : 1.0);
     #endif
     float brillo = vAcabado.x, metal = vAcabado.y, emite = vAcabado.z;
     float sol = max(dot(n, uSolDir), 0.0) * uSol;
@@ -243,6 +251,8 @@ function cabezote() {
   return p;
 }
 
+/** Donde el tráiler se apoya en el cabezote. */
+const QUINTA = [1.7, 1.18] as const;
 const TRAILER = { atras: -9.5, frente: 2.72, piso: 1.34, techo: 4.06, z: 1.25 };
 
 function trailer() {
@@ -286,11 +296,12 @@ function trailer() {
 }
 
 const VERTICE_LUZ = /* glsl */ `
-  uniform float uPx, uFarolas, uNoche;
+  uniform float uPx, uFarolas, uNoche, uGuino, uEstacion;
   uniform vec3 uEslabon[5];
   attribute vec3 aColor;
   attribute vec2 aLuz; // tamaño, grupo: 0 farola, 1 ámbar, 2 cola, 3 a 7 eslabones
   varying vec4 vC;
+  varying float vAmbar;
   void main() {
     vec4 p = modelMatrix * vec4(position, 1.0);
     vec3 n = normalize(mat3(modelMatrix) * (aLuz.y < 0.5 ? vec3(1, 0, 0) : aLuz.y > 1.5 && aLuz.y < 2.5 ? vec3(-1, 0, 0) : vec3(0.0)) + vec3(1e-5));
@@ -303,9 +314,13 @@ const VERTICE_LUZ = /* glsl */ `
       c = i == 0 ? uEslabon[0] : i == 1 ? uEslabon[1] : i == 2 ? uEslabon[2] : i == 3 ? uEslabon[3] : uEslabon[4];
       k = 1.0;
     }
+    // Estacionarias: parqueada, las luces de lado prenden y apagan juntas.
+    float guino = step(2.5, aLuz.y) * uEstacion;
+    k = mix(k, 0.12 + 1.3 * uGuino, guino);
     vC = vec4(c, k * frente * mix(0.45, 1.0, max(uNoche, step(2.5, aLuz.y))));
     gl_Position = projectionMatrix * viewMatrix * p;
-    gl_PointSize = uPx * 620.0 * aLuz.x / gl_Position.w;
+    vAmbar = guino;
+    gl_PointSize = uPx * mix(620.0 * aLuz.x / gl_Position.w, min(1500.0 / gl_Position.w, 130.0), guino);
   }`;
 
 const RADIO = 0.52;
@@ -366,12 +381,22 @@ export class Mula {
   private readonly selLlanta = new Float32Array(POSICIONES.length);
   private readonly selHoja = new Float32Array(DOCUMENTOS.length);
   private readonly panel: ShaderMaterial;
+  private readonly costado: Mesh;
+  private readonly cabina = new Group();
+  private readonly uGuino = { value: 0 };
+  private readonly uEstacion = { value: 0 };
   private readonly eslabones: Vector3[];
   private readonly haces: ShaderMaterial;
   private rodado = 0;
 
   constructor(U: Uniformes) {
-    const carroceria = new Mesh(mergeGeometries([...cabezote(), ...trailer()])!, pintura(U));
+    const acabado = pintura(U);
+    const remolque = new Mesh(mergeGeometries(trailer())!, acabado);
+    // El cabezote cabecea sobre la quinta rueda cuando frena.
+    const cabezal = new Mesh(mergeGeometries(cabezote())!, acabado);
+    cabezal.position.set(-QUINTA[0], -QUINTA[1], 0);
+    this.cabina.position.set(...QUINTA, 0);
+    this.cabina.add(cabezal);
 
     const { atras, frente, piso, techo, z } = TRAILER;
     const costadoGeo = new PlaneGeometry(frente - atras - 0.14, techo - piso - 0.14);
@@ -381,11 +406,15 @@ export class Mula {
       'aAcabado',
       new BufferAttribute(new Float32Array(Array.from({ length: n }, () => [0.8, 0, 0]).flat()), 3),
     );
-    this.panel = pintura(U, { uMapa: { value: costado() } }, { defines: { CON_MAPA: '' }, transparent: true });
-    const panel = new Mesh(costadoGeo, this.panel);
-    panel.position.set((frente + atras) / 2, (techo + piso) / 2 + 0.04, z);
-    panel.renderOrder = 6;
-    this.cuerpo.add(carroceria, panel);
+    this.panel = pintura(
+      U,
+      { uMapa: { value: costado() }, uReverso: { value: lamina() }, uValla: { value: 0 } },
+      { defines: { CON_MAPA: '' }, transparent: true },
+    );
+    this.costado = new Mesh(costadoGeo, this.panel);
+    this.costado.position.set((frente + atras) / 2, (techo + piso) / 2 + 0.04, z);
+    this.costado.renderOrder = 6;
+    this.cuerpo.add(remolque, this.cabina, this.costado);
 
     DOCUMENTOS.forEach((_, i) => {
       const m = new Mesh(
@@ -444,17 +473,18 @@ export class Mula {
     const destellos = new Points(
       g,
       new ShaderMaterial({
-        uniforms: { ...U, uEslabon: { value: this.eslabones } },
+        uniforms: { ...U, uEslabon: { value: this.eslabones }, uGuino: this.uGuino, uEstacion: this.uEstacion },
         transparent: true,
         depthWrite: false,
         blending: AdditiveBlending,
         vertexShader: VERTICE_LUZ,
         fragmentShader: /* glsl */ `
           varying vec4 vC;
+          varying float vAmbar;
           void main() {
             float r = length(gl_PointCoord - 0.5) * 2.0;
             float nucleo = exp(-r * r * 38.0), halo = pow(max(1.0 - r, 0.0), 2.6);
-            gl_FragColor = vec4((vC.rgb * halo * 0.55 + mix(vC.rgb, vec3(1.0), 0.6) * nucleo) * vC.a, 1.0);
+            gl_FragColor = vec4((vC.rgb * halo * 0.55 + mix(vC.rgb, vec3(1.0), 0.6 - 0.5 * vAmbar) * nucleo) * vC.a, 1.0);
           }`,
       }),
     );
@@ -520,6 +550,20 @@ export class Mula {
     return LLANTAS_3D[i]!.x;
   }
 
+  /** El pedazo de lámina que se alcanza a ver con la cámara centrada en x, en metros. */
+  lamina(centro: number, visible: number) {
+    const { width, height } = (this.costado.geometry as PlaneGeometry).parameters;
+    const { x, y } = this.costado.position;
+    const w = Math.min(width, visible);
+    const tope = (width - w) / 2;
+    return { x: Math.min(Math.max(centro, x - tope), x + tope), y, w, h: height };
+  }
+
+  /** Un punto del plano de la lámina, en el mundo. */
+  enLamina(x: number, y: number, en = new Vector3()) {
+    return en.set(x, y, this.costado.position.z).applyMatrix4(this.cuerpo.matrixWorld);
+  }
+
   lugarHoja(i: number, en = new Vector3()) {
     return this.hojas[i]!.getWorldPosition(en);
   }
@@ -533,10 +577,19 @@ export class Mula {
     documento: number;
     llanta: number;
     rotoDesde: number;
+    /** Cuánto ha girado la valla, cuánto cabecea la cabina y qué hacen las estacionarias. */
+    valla: number;
+    cabeceo: number;
+    estacionarias: number;
+    guino: number;
   }) {
     const suave = 1 - Math.exp(-e.dt * 7);
     this.rodado -= e.avance / RADIO;
     this.panel.uniforms.uAlfa!.value = 1 - e.vidrio;
+    this.panel.uniforms.uValla!.value = e.valla;
+    this.cabina.rotation.z = e.cabeceo;
+    this.uEstacion.value = e.estacionarias;
+    this.uGuino.value = e.guino;
 
     this.hojas.forEach((h, i) => {
       const meta = e.documento === i ? e.vidrio : 0;

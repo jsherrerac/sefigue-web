@@ -1,0 +1,308 @@
+/*
+ * El precinto. Cada uno cuelga de la guaya que sale hacia el siguiente: si se
+ * rompe, suelta la que venía de arriba y cae de ese lado. --turno es su puesto
+ * en la cascada; lo pone src/scripts/bitacora.ts.
+ */
+#panel-bitacora {
+  --alto-precinto: calc(var(--alto) * 0.76);
+  --u: calc(var(--alto-precinto) / 40);
+  --precinto: calc(var(--u) * 132);
+  --lazo: 1.25rem;
+  /* Lo que un lazo suelto se abre hacia el botón. */
+  --aire: 0.6rem;
+}
+
+.bitacora .precinto {
+  --espera: calc(var(--turno, 0) * 110ms);
+
+  grid-area: precinto;
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: calc(var(--precinto) + 2 * var(--lazo) + var(--aire));
+  height: 100%;
+  padding-left: calc(var(--lazo) + var(--aire));
+  pointer-events: none;
+
+  tr:nth-child(2) > & {
+    --turno: 1;
+  }
+
+  tr:nth-child(3) > & {
+    --turno: 2;
+  }
+
+  tr:nth-child(4) > & {
+    --turno: 3;
+  }
+
+  tr:nth-child(5) > & {
+    --turno: 4;
+  }
+
+  & svg {
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* La guaya: acero trenzado, siempre del mismo grueso aunque el lazo se estire. */
+  & :is(.guaya, .remate) {
+    position: absolute;
+    width: var(--lazo);
+
+    & path {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  & .guaya {
+    bottom: 50%;
+    height: var(--paso);
+    transition:
+      rotate 0.55s var(--espera) var(--resorte),
+      scale 0.55s var(--espera) var(--resorte);
+  }
+
+  & .guaya.primera {
+    height: calc(var(--alto) / 2 + var(--borde));
+  }
+
+  & .derecha {
+    right: 0;
+    transform-origin: 0 0;
+  }
+
+  & .izquierda {
+    left: var(--aire);
+    transform-origin: 100% 0;
+
+    & g {
+      transform-origin: 50% 50%;
+      scale: -1 1;
+    }
+  }
+
+  & .remate {
+    top: calc(50% - var(--lazo) * 0.3);
+    right: 0;
+    height: calc(var(--lazo) * 2);
+  }
+
+  & .borde {
+    stroke: #525e8b;
+    stroke-width: 0.34rem;
+  }
+
+  & .acero {
+    stroke: #dbe1f0;
+    stroke-width: 0.2rem;
+  }
+
+  & .trenza {
+    stroke: #8b96bb;
+    stroke-width: 0.2rem;
+    stroke-linecap: butt;
+    stroke-dasharray: 0.09rem 0.17rem;
+  }
+
+  & .punta {
+    stroke: #3b4673;
+    stroke-width: 0.5rem;
+    stroke-linecap: butt;
+  }
+}
+
+.precinto .cuerpo {
+  /* Cae del lado que se suelta: el otro sigue agarrado de la guaya que sale. */
+  --cae: -1;
+
+  position: relative;
+  display: grid;
+  width: var(--precinto);
+  height: var(--alto-precinto);
+  transform-origin: 97% 50%;
+  transition: rotate 0.55s var(--espera) var(--resorte);
+
+  tr:nth-child(even) & {
+    --cae: 1;
+
+    transform-origin: 3% 50%;
+  }
+
+  & > svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.22rem 0.22rem rgb(20 32 74 / 0.34));
+  }
+
+  & .plastico {
+    fill: #3547ad;
+  }
+
+  /* Más vivo que --alerta porque el volumen lo oscurece. */
+  & .roto {
+    fill: #c43d0b;
+    opacity: 0;
+    transition: opacity 0.18s var(--espera) ease;
+  }
+
+  & .estrias {
+    stroke: rgb(255 255 255 / 0.34);
+    stroke-width: 1.3;
+  }
+
+  & .ventana {
+    fill: rgb(8 13 48 / 0.46);
+    transition: fill 0.18s var(--espera) ease;
+  }
+
+  & .filo {
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 0.9;
+  }
+
+  & .brillo {
+    stroke: rgb(255 255 255 / 0.82);
+    stroke-width: 2;
+  }
+
+  & .grieta {
+    /* Se raja del lado que cae. */
+    transform-origin: 50% 50%;
+    scale: var(--cae) 1;
+    stroke: #45120a;
+    stroke-width: 1.8;
+    opacity: 0;
+  }
+}
+
+/* Los siete primeros caracteres del sello, grabados. documento.css también tiene un .sello: aquí se anula. */
+.precinto .sello {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  place-self: center;
+  width: auto;
+  overflow: clip;
+  opacity: 1;
+  rotate: none;
+  color: #fff;
+  font-size: calc(var(--u) * 19);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-shadow: 0 0.06em 0 rgb(5 10 44 / 0.6);
+
+  & span {
+    display: block;
+  }
+
+  /* El número viejo, mientras el nuevo entra desde abajo como en un numerador. */
+  &::before {
+    content: attr(data-antes);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+}
+
+/* Con el mouse en la guía, su precinto coge la luz de la farola. */
+.precinto .destello {
+  translate: 0;
+}
+
+.precinto .cuerpo::before {
+  content: '';
+  position: absolute;
+  inset: 8% 6%;
+  border-radius: var(--pildora);
+  box-shadow: 0 0 1.1rem 0.2rem rgb(255 186 60 / 0.85);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.bitacora tr:is(:hover, :focus-within) .cuerpo {
+  &::before {
+    opacity: 1;
+  }
+
+  & .destello {
+    translate: 175px 0;
+    transition: translate 0.85s var(--suave);
+  }
+}
+
+/* Roto: suelta la guaya, cae y cambia de color. */
+.rota .guaya.derecha {
+  rotate: -27deg;
+}
+
+.rota .guaya.izquierda {
+  rotate: 13deg;
+  scale: 1 0.86;
+}
+
+.rota .cuerpo {
+  rotate: calc(var(--cae) * 4.6deg);
+
+  & .ventana {
+    fill: rgb(84 14 4 / 0.62);
+  }
+
+  & .roto {
+    opacity: 1;
+  }
+}
+
+/* El que alguien tocó además salta y se raja. */
+.cambiada .cuerpo {
+  rotate: calc(var(--cae) * 5.6deg);
+  animation: salta 0.5s ease-out;
+
+  & .grieta {
+    opacity: 1;
+  }
+}
+
+@keyframes salta {
+  30% {
+    scale: 1.13;
+    translate: 0 -0.35rem;
+  }
+}
+
+/* Antes de llegar están abiertos; al llegar se cierran uno tras otro. */
+html.con-js #bitacora:not(.visto) {
+  & .guaya.derecha {
+    rotate: -24deg;
+  }
+
+  & .guaya.izquierda {
+    rotate: 12deg;
+    scale: 1 0.88;
+  }
+
+  & .cuerpo {
+    rotate: calc(var(--cae) * 6deg);
+  }
+}
+
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  #panel-bitacora {
+    --alto-precinto: 2rem;
+    --lazo: 1.05rem;
+    --aire: 0.3rem;
+  }
+}
+
+@media (max-width: 359px) {
+  #panel-bitacora {
+    --alto-precinto: 1.75rem;
+    --lazo: 0.85rem;
+    --aire: 0.2rem;
+  }
+}
