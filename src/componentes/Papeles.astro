@@ -1,0 +1,21 @@
+---
+import { avisoDe, DOCUMENTOS, porVencer } from '../datos/documentos';
+---
+
+<div class="hoja" id="panel-papeles">
+  <ul class="papeles">
+    {
+      DOCUMENTOS.map((d, i) => (
+        <li>
+          <button type="button" data-documento={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {d.nombre}
+            <span class:list={['plazo', { cerca: porVencer(d) }]}>Vence en {d.dias} días</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="aviso">
+    <span id="aviso" aria-live="polite">{avisoDe(DOCUMENTOS[0]!)}</span> <span class="ejemplo">Datos inventados.</span>
+  </p>
+</div>

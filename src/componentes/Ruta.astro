@@ -1,0 +1,40 @@
+---
+import { alturaEnPerfil, comoAltitud, comoHora, PARADAS } from '../datos/ruta';
+
+const ultimo = PARADAS.length - 1;
+const puntos = PARADAS.map((p, i) => `${(i / ultimo) * 100},${alturaEnPerfil(p.altitud) * 100}`).join(' ');
+---
+
+<nav class="ruta" aria-label="Paradas del viaje">
+  <p class="reloj" id="reloj">
+    <strong data-campo="hora">{comoHora(PARADAS[0]!.minuto)}</strong>
+    <span><span data-campo="altitud">{comoAltitud(PARADAS[0]!.altitud)}</span><span class="de-altura"> de altura</span></span>
+  </p>
+  <div class="perfil">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <clipPath id="recorrido"><rect id="hecho" x="-5" y="-20" width="5" height="140"></rect></clipPath>
+      </defs>
+      <polyline class="falta" points={puntos}></polyline>
+      <polyline class="hecho" points={puntos} clip-path="url(#recorrido)"></polyline>
+    </svg>
+    <ol class="paradas">
+      {
+        PARADAS.map((p, i) => (
+          <li>
+            <a
+              href={`#${p.id}`}
+              style={`--x:${i / ultimo}`}
+              aria-label={`${p.titulo}: ${p.lugar}, ${comoAltitud(p.altitud)}`}
+              aria-current={i === 0 ? 'step' : undefined}
+            >
+              {p.lugar}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <span class="punto" id="punto" aria-hidden="true"></span>
+  </div>
+  <button type="button" class="freno" id="freno">Frenar</button>
+</nav>

@@ -1,0 +1,1053 @@
+@import '@fontsource-variable/familjen-grotesk/wght.css';
+
+:root {
+  /* Color. Los del cielo viven en src/escena/paleta.ts; estos son los de la interfaz. */
+  --tinta: #14204a;
+  --tinta-suave: #3f4a72;
+  --papel: #ffffff;
+  --linea: #d5dae8;
+  --faro: #ffc64a;
+  --faro-fuerte: #ffd777;
+  --alerta: #b93a09;
+  --alerta-fondo: #ffe9d6;
+  --noche: #0d1636;
+  --bruma-noche: 16 24 60;
+  --bruma-dia: 244 246 247;
+
+  --letra: 'Familjen Grotesk Variable', 'Familjen Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --t-pie: 0.875rem;
+  --t-cuerpo: 1.0625rem;
+  --t-guia: clamp(1.125rem, 0.98rem + 0.6vw, 1.375rem);
+  --t-titulo: clamp(2.15rem, 1.3rem + 2.7vw, 3.75rem);
+  --t-portada: clamp(2.9rem, 1.2rem + 5.4vw, 6.25rem);
+
+  --margen: clamp(1.25rem, 4.5vw, 4.5rem);
+  --ruta: 5.75rem;
+  --radio: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Lo que recibe el foco no puede quedar debajo del tablero. */
+  scroll-padding-bottom: calc(var(--ruta) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  background: var(--noche);
+}
+
+body {
+  margin: 0;
+  font-family: var(--letra);
+  font-size: var(--t-cuerpo);
+  line-height: 1.5;
+  color: var(--tinta);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul,
+table {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--faro);
+  outline-offset: 3px;
+}
+
+.dia :focus-visible,
+.hoja :focus-visible {
+  outline-color: var(--tinta);
+}
+
+.papeles button:focus-visible {
+  outline-offset: -5px;
+}
+
+.papeles button[aria-pressed='true']:focus-visible {
+  outline-color: var(--faro);
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.saltar {
+  position: fixed;
+  z-index: 30;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: var(--radio);
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
+/* La escena queda fija detrás de todo y aparece sobre un cielo de respaldo. */
+.escena {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(#0a1233 0%, #2a2f68 52%, #b06a63 74%, #1b2450 75%, #0b1230 100%);
+}
+
+.escena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.con-escena .escena canvas {
+  opacity: 1;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.7rem 1.35rem;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--faro);
+  color: var(--tinta);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+
+.boton:hover {
+  background: var(--faro-fuerte);
+}
+
+.enlace {
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1.5px;
+}
+
+.enlace:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* Encabezado */
+.encabezado {
+  position: absolute;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.35rem var(--margen);
+  color: #fff;
+}
+
+.marca {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Paradas */
+main {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+main :is(a, button, .hoja, h1, h2, p, dl) {
+  pointer-events: auto;
+}
+
+.parada {
+  position: relative;
+  min-height: 190svh;
+}
+
+.parada:last-child {
+  min-height: 125svh;
+}
+
+.toma {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding: 5rem var(--margen) calc(var(--ruta) + 1.5rem);
+}
+
+.toma > * {
+  position: relative;
+}
+
+/* Un banco de niebla entra por la izquierda para que el texto se lea. */
+.toma::before {
+  content: '';
+  position: absolute;
+  inset: -12svh auto -12svh 0;
+  width: min(60vw, 60rem);
+  background: linear-gradient(90deg, rgb(var(--bruma) / 0.92) 0%, rgb(var(--bruma) / 0.82) 52%, rgb(var(--bruma) / 0) 100%);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+.noche {
+  --bruma: var(--bruma-noche);
+  color: #fff;
+}
+
+.dia {
+  --bruma: var(--bruma-dia);
+  color: var(--tinta);
+}
+
+.texto {
+  display: grid;
+  gap: 1.15rem;
+  width: min(100%, clamp(25.5rem, 40vw, 34rem));
+}
+
+.entrada {
+  position: relative;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.entrada > * {
+  position: relative;
+}
+
+.texto h2 {
+  font-size: var(--t-titulo);
+}
+
+.guia {
+  font-size: var(--t-guia);
+  line-height: 1.42;
+  max-width: 34ch;
+}
+
+.texto .guia {
+  max-width: 40ch;
+}
+
+.nota {
+  font-size: var(--t-pie);
+}
+
+/* Portada */
+#salida .toma {
+  align-content: start;
+  padding-top: clamp(6.5rem, 15svh, 10rem);
+}
+
+#salida .toma::before {
+  width: min(72vw, 74rem);
+  background: linear-gradient(90deg, rgb(var(--bruma) / 0.6) 0%, rgb(var(--bruma) / 0.5) 45%, rgb(var(--bruma) / 0) 100%);
+}
+
+.portada {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.portada h1 {
+  font-size: var(--t-portada);
+  line-height: 0.93;
+  letter-spacing: -0.045em;
+  max-width: 11.5ch;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.6rem;
+}
+
+/* Hojas: los paneles son papel, porque de papeles se trata. */
+.hoja {
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: var(--radio);
+  box-shadow: 0 1.2rem 2.6rem rgb(13 22 54 / 0.22);
+}
+
+.dia .hoja {
+  box-shadow: 0 1rem 2.4rem rgb(40 60 90 / 0.16);
+}
+
+/* Papeles */
+.papeles {
+  list-style: none;
+  padding: 0.35rem 0;
+}
+
+.papeles button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 550;
+}
+
+.papeles button:hover {
+  background: #f1f4fb;
+}
+
+.papeles button[aria-pressed='true'] {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.papeles .plazo {
+  flex: none;
+  font-size: var(--t-pie);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.papeles .cerca {
+  padding: 0.12rem 0.5rem;
+  border-radius: 3px;
+  background: var(--alerta-fondo);
+  color: var(--alerta);
+  font-weight: 650;
+}
+
+.aviso {
+  padding: 0.8rem 1.1rem 0.95rem;
+  border-top: 1px solid var(--linea);
+  font-size: 0.9688rem;
+}
+
+/* Bitácora */
+.bitacora {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9688rem;
+}
+
+.bitacora th {
+  padding: 0.7rem 0.6rem 0.45rem;
+  text-align: left;
+  font-weight: 550;
+  font-size: var(--t-pie);
+  color: var(--tinta-suave);
+}
+
+.bitacora td {
+  padding: 0.28rem 0.6rem;
+  border-top: 1px solid var(--linea);
+  height: 2.75rem;
+}
+
+.bitacora :is(th, td):first-child {
+  padding-left: 1.1rem;
+}
+
+.bitacora :is(th, td):last-child {
+  padding-right: 0.7rem;
+  text-align: right;
+}
+
+.bitacora .hora,
+.bitacora .sello {
+  font-variant-numeric: tabular-nums;
+}
+
+.bitacora .sello span {
+  display: inline-block;
+  min-width: 5.2rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: #e8edf8;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.bitacora tr.rota .sello span {
+  background: #c81e2c;
+  color: #fff;
+}
+
+.bitacora tr.cambiada .que {
+  color: #b01624;
+  font-weight: 650;
+}
+
+.bitacora button,
+.arreglar {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid #9aa5c6;
+  border-radius: 3px;
+  background: none;
+  font-size: var(--t-pie);
+  font-weight: 600;
+}
+
+.bitacora button:hover,
+.arreglar:hover {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+}
+
+.resultado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.4rem;
+  padding: 0.7rem 0.7rem 0.8rem 1.1rem;
+  border-top: 1px solid var(--linea);
+  font-size: 0.9688rem;
+}
+
+.arreglar {
+  flex: none;
+}
+
+.arreglar[hidden] {
+  display: none;
+}
+
+/* Llantas */
+.croquis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.1fr repeat(2, 1fr) 0.9fr 1fr;
+  grid-template-rows: repeat(2, 2rem) 1.25rem repeat(2, 2rem);
+  gap: 3px 5px;
+  padding: 1.05rem 1.1rem 0.9rem;
+}
+
+.croquis::before {
+  content: '';
+  grid-column: 1 / 5;
+  grid-row: 3;
+  background: #e3e8f3;
+  border-radius: 2px;
+}
+
+.croquis::after {
+  content: '';
+  grid-column: 5 / -1;
+  grid-row: 3;
+  background: var(--faro);
+  border-radius: 2px 8px 8px 2px;
+}
+
+.croquis button {
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: var(--t-pie);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.croquis button:hover {
+  background: #34437c;
+}
+
+.croquis button.baja {
+  background: #a2370b;
+}
+
+.croquis button[aria-pressed='true'] {
+  background: var(--faro);
+  color: var(--tinta);
+  box-shadow: 0 0 0 2px var(--tinta);
+}
+
+.croquis button.baja[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--tinta),
+    inset 0 -5px 0 #a2370b;
+}
+
+.leyenda {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 1.1rem 0.7rem;
+  font-size: var(--t-pie);
+  color: var(--tinta-suave);
+}
+
+.leyenda::before {
+  content: '';
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  background: #a2370b;
+}
+
+.ejemplo {
+  color: var(--tinta-suave);
+}
+
+.vida {
+  padding: 0.8rem 1.1rem 1rem;
+  border-top: 1px solid var(--linea);
+}
+
+.vida h3 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.vida dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.vida dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.vida dt {
+  font-size: var(--t-pie);
+  color: var(--tinta-suave);
+}
+
+.vida dd {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vida .nota {
+  margin-top: 0.5rem;
+  min-height: 1.4em;
+}
+
+/* Llegada */
+#llegada .toma {
+  position: relative;
+  align-content: start;
+  padding-top: clamp(4.5rem, 10svh, 7rem);
+}
+
+#llegada .toma::before {
+  width: 100%;
+  inset: 0 0 auto;
+  height: 66svh;
+  background: linear-gradient(rgb(var(--bruma) / 0.62) 45%, rgb(var(--bruma) / 0));
+  mask-image: linear-gradient(transparent, #000 25%);
+}
+
+.cierre {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  max-width: 72rem;
+}
+
+.cierre h2 {
+  font-size: var(--t-portada);
+  line-height: 0.93;
+  letter-spacing: -0.045em;
+}
+
+.cierre > div:last-child {
+  padding-top: 0.6rem;
+}
+
+.cierre > div {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+/* Etiqueta que sigue al documento o a la llanta en la escena */
+.etiqueta {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  padding: 0.3rem 0.65rem 0.35rem;
+  background: var(--tinta);
+  color: #fff;
+  border-radius: 3px;
+  font-size: var(--t-pie);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.etiqueta::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 1.1rem;
+  background: var(--tinta);
+}
+
+/* Tablero: el viaje de Bogotá a Honda, con su perfil de alturas */
+.ruta {
+  position: fixed;
+  z-index: 12;
+  inset: auto 0 0;
+  height: var(--ruta);
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding: 0 var(--margen);
+  background: var(--noche);
+  color: #fff;
+}
+
+.reloj {
+  display: grid;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.reloj strong {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.reloj span {
+  font-size: var(--t-pie);
+  color: #c3cbe6;
+}
+
+.perfil {
+  position: relative;
+  height: 4.4rem;
+  margin: 0 3rem;
+}
+
+.perfil svg {
+  position: absolute;
+  inset: 0.45rem 0 auto;
+  width: 100%;
+  height: 2.1rem;
+  overflow: visible;
+}
+
+.perfil polyline {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.perfil .falta {
+  stroke: #5b689c;
+}
+
+.perfil .hecho {
+  stroke: var(--faro);
+  stroke-width: 3;
+}
+
+.punto {
+  position: absolute;
+  top: 0.45rem;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px;
+  border-radius: 50%;
+  background: var(--faro);
+  box-shadow: 0 0 0 4px rgb(255 198 74 / 0.28);
+}
+
+.paradas {
+  list-style: none;
+  padding: 0;
+}
+
+.paradas a {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--x) * 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 6rem;
+  margin-left: -3rem;
+  text-align: center;
+  font-size: var(--t-pie);
+  line-height: 1.2;
+  color: #c3cbe6;
+  text-decoration: none;
+}
+
+.paradas a:hover,
+.paradas a[aria-current] {
+  color: #fff;
+}
+
+.paradas a[aria-current] {
+  font-weight: 650;
+}
+
+.freno {
+  min-height: 2.6rem;
+  min-width: 6.4rem;
+  padding: 0.3rem 0.9rem;
+  border: 1.5px solid #7f8cbd;
+  border-radius: var(--radio);
+  background: none;
+  font-size: 0.9688rem;
+  font-weight: 600;
+}
+
+.freno:hover {
+  background: #fff;
+  color: var(--tinta);
+}
+
+html:not(.con-escena) :is(.freno, .etiqueta) {
+  visibility: hidden;
+}
+
+/* Sin escena (navegador viejo o sin JavaScript) cada parada trae su cielo. */
+html:not(.con-escena) .dia {
+  background: linear-gradient(#cfe4ee, #f7e6cf);
+}
+
+/* En ventanas medianas el panel cede ancho para no tapar el tráiler. */
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) {
+  .bitacora .quien {
+    display: none;
+  }
+}
+
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  :root {
+    --ruta: 4rem;
+  }
+
+  .toma {
+    position: relative;
+    min-height: 0;
+  }
+
+  .parada {
+    min-height: 0;
+  }
+
+  /* Primero la mula con el texto; luego el texto sube y queda el panel abajo. */
+  :is(#papeles, #bitacora, #llantas) .toma {
+    padding-top: 60svh;
+    padding-bottom: calc(var(--ruta) + 14svh);
+  }
+
+  :is(#papeles, #bitacora, #llantas) .toma::before {
+    display: none;
+  }
+
+  .entrada::before {
+    content: '';
+    position: absolute;
+    inset: -9svh calc(-1 * var(--margen));
+    background: linear-gradient(transparent, rgb(var(--bruma) / 0.94) 8svh, rgb(var(--bruma) / 0.94) calc(100% - 8svh), transparent);
+  }
+
+  .texto .hoja {
+    margin-top: 42svh;
+  }
+
+  .texto {
+    width: 100%;
+  }
+
+  #salida .toma {
+    min-height: 100svh;
+    padding-top: 6.25rem;
+    padding-bottom: 60svh;
+  }
+
+  #salida .toma::before {
+    width: 100%;
+    inset: 0 0 45svh;
+    background: linear-gradient(rgb(var(--bruma) / 0.55), rgb(var(--bruma) / 0));
+    mask-image: none;
+  }
+
+  #llegada .toma {
+    padding-top: 5rem;
+    padding-bottom: 62svh;
+  }
+
+  #llegada .toma::before {
+    width: 100%;
+    inset: 0 0 52svh;
+    height: auto;
+    background: linear-gradient(transparent, rgb(var(--bruma) / 0.94) 9svh, rgb(var(--bruma) / 0.94) calc(100% - 9svh), transparent);
+    mask-image: none;
+  }
+
+  .cierre {
+    grid-template-columns: 1fr;
+  }
+
+  .ruta {
+    grid-template-columns: 5.9rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+  }
+
+  .reloj strong {
+    font-size: 1rem;
+  }
+
+  .reloj span {
+    font-size: 0.8125rem;
+  }
+
+  .perfil {
+    height: 2.75rem;
+    margin: 0 0.75rem;
+  }
+
+  .perfil svg {
+    inset: 0.55rem 0 auto;
+    height: 1.6rem;
+  }
+
+  .punto {
+    top: 0.55rem;
+  }
+
+  .paradas a {
+    width: 1.75rem;
+    margin-left: -0.875rem;
+    color: transparent;
+  }
+
+  .paradas a:is(:hover, [aria-current]) {
+    color: transparent;
+  }
+
+  .freno {
+    min-width: 5.2rem;
+    padding: 0.2rem 0.6rem;
+    font-size: var(--t-pie);
+  }
+
+  .reloj .de-altura {
+    display: none;
+  }
+
+  .bitacora .quien {
+    display: none;
+  }
+
+  .bitacora td,
+  .bitacora th {
+    padding-inline: 0.4rem;
+  }
+
+  .bitacora .sello span {
+    min-width: 4.4rem;
+  }
+}
+
+/* Ventana pequeña y casi cuadrada: portada más corta para que se vea la mula. */
+@media (min-width: 400px) and (max-width: 899px) and (max-height: 680px) {
+  #salida .toma {
+    padding-top: 4.4rem;
+  }
+
+  .portada {
+    gap: 0.8rem;
+  }
+
+  .portada h1 {
+    font-size: 2.25rem;
+  }
+
+  .portada .guia {
+    font-size: 1rem;
+    max-width: 46ch;
+  }
+}
+
+@media (max-width: 359px) {
+  .bitacora .hora {
+    display: none;
+  }
+
+  .bitacora :is(.que, th:nth-child(3)) {
+    padding-left: 1.1rem;
+  }
+
+  .ruta {
+    grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+    gap: 0.4rem;
+  }
+
+  .freno {
+    min-width: 4.6rem;
+  }
+}
+
+/* Portátiles de pantalla baja: todo más apretado para que el panel quepa entero. */
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
+  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
+  :root {
+    --ruta: 4.6rem;
+  }
+
+  .toma {
+    padding-top: 1.5rem;
+    padding-bottom: calc(var(--ruta) + 1rem);
+  }
+
+  .texto,
+  .entrada {
+    gap: 0.75rem;
+  }
+
+  .texto h2 {
+    font-size: clamp(1.85rem, 1.1rem + 1.7vw, 2.5rem);
+  }
+
+  .texto .guia {
+    font-size: 1.0625rem;
+    max-width: 52ch;
+  }
+
+  .papeles button {
+    min-height: 2.35rem;
+  }
+
+  .bitacora td {
+    height: 2.3rem;
+    padding-block: 0.15rem;
+  }
+
+  .bitacora button {
+    min-height: 1.85rem;
+  }
+
+  .resultado {
+    min-height: 3.8rem;
+  }
+
+  .croquis {
+    grid-template-rows: repeat(2, 1.7rem) 0.9rem repeat(2, 1.7rem);
+    padding-block: 0.85rem 0.7rem;
+  }
+
+  .vida {
+    padding-block: 0.6rem 0.7rem;
+  }
+
+  .vida dl,
+  .vida .nota {
+    margin-top: 0.3rem;
+  }
+
+  #salida .toma {
+    padding-top: 5.25rem;
+  }
+
+  .portada {
+    gap: 1.1rem;
+  }
+
+  .portada h1,
+  .cierre h2 {
+    font-size: clamp(2.6rem, 1rem + 4.2vw, 4.4rem);
+  }
+
+  .perfil {
+    height: 3.7rem;
+  }
+
+  .perfil svg {
+    height: 1.55rem;
+  }
+}
+
+/* Más bajo que eso no cabe: se suelta el panel y se recorre con el scroll. */
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 590px) {
+  .toma {
+    position: relative;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

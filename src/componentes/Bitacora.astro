@@ -1,0 +1,46 @@
+---
+import { RENGLONES, sellar } from '../datos/bitacora';
+
+const sellos = sellar(RENGLONES);
+---
+
+<div class="hoja" id="panel-bitacora">
+  <table class="bitacora">
+    <caption class="solo-lector">Bitácora de ejemplo con cinco movimientos y sus sellos</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="hora">Hora</th>
+        <th scope="col" class="quien">Quién</th>
+        <th scope="col">Qué hizo</th>
+        <th scope="col">Sello</th>
+        <th scope="col"><span class="solo-lector">Cambiar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        RENGLONES.map((r, i) => (
+          <tr data-renglon={i}>
+            <td class="hora">{r.hora}</td>
+            <td class="quien">{r.quien}</td>
+            <td class="que">{r.que}</td>
+            <td class="sello">
+              <span>{sellos[i]!.slice(0, 7)}</span>
+            </td>
+            <td>
+              <button type="button" aria-label={`Cambiar el renglón ${i + 1}: ${r.que}`}>
+                Cambiar
+              </button>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <div class="resultado">
+    <p>
+      <span id="resultado" aria-live="polite">Los cinco sellos coinciden. Nadie ha tocado nada.</span>{' '}
+      <span class="ejemplo">Datos inventados.</span>
+    </p>
+    <button type="button" class="arreglar" id="arreglar" hidden>Dejar como estaba</button>
+  </div>
+</div>

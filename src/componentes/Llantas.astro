@@ -1,0 +1,40 @@
+---
+import { describir, hojaDeVida, LIMITE_KM, LLANTA_INICIAL, POSICIONES } from '../datos/llantas';
+
+// El croquis va acostado, con la cabina a la derecha, como se ve la mula en la escena.
+const COLUMNA = [8, 6, 5, 3, 2, 1];
+const fila = (p: (typeof POSICIONES)[number]) =>
+  p.lado === 'izquierdo' ? (p.adentro ? 2 : 1) : p.adentro ? 4 : 5;
+const inicial = POSICIONES[LLANTA_INICIAL]!;
+const vida = describir(LLANTA_INICIAL);
+const poco = `menos de ${LIMITE_KM / 1000}.000 km`;
+---
+
+<div class="hoja" id="panel-llantas">
+  <div class="croquis" role="group" aria-label="Posiciones de las llantas, vistas desde arriba con la cabina a la derecha">
+    {
+      POSICIONES.map((p, i) => (
+        <button
+          type="button"
+          data-llanta={i}
+          class:list={{ baja: hojaDeVida(p.numero).bajoRendimiento }}
+          style={`grid-column:${COLUMNA[p.eje]};grid-row:${fila(p)}`}
+          aria-pressed={p === inicial ? 'true' : 'false'}
+          aria-label={`Posición ${p.numero}${hojaDeVida(p.numero).bajoRendimiento ? `, rindió ${poco}` : ''}`}
+        >
+          {p.numero}
+        </button>
+      ))
+    }
+  </div>
+  <p class="leyenda">Rindió {poco}</p>
+  <div class="vida" id="vida" aria-live="polite">
+    <h3 data-campo="titulo">{vida.titulo}</h3>
+    <dl>
+      <div><dt>En esta posición</dt><dd data-campo="kmPosicion">{vida.kmPosicion}</dd></div>
+      <div><dt>En total</dt><dd data-campo="kmTotal">{vida.kmTotal}</dd></div>
+      <div><dt>Costo por km</dt><dd data-campo="costo">{vida.costo}</dd></div>
+    </dl>
+    <p class="nota"><span data-campo="nota">{vida.nota}</span> <span class="ejemplo">Datos inventados.</span></p>
+  </div>
+</div>

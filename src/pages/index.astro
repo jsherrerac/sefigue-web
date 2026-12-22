@@ -1,0 +1,152 @@
+---
+import '../estilos/base.css';
+import letra from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
+import Bitacora from '../componentes/Bitacora.astro';
+import Llantas from '../componentes/Llantas.astro';
+import Papeles from '../componentes/Papeles.astro';
+import Ruta from '../componentes/Ruta.astro';
+import { contacto } from '../datos/contacto';
+
+const titulo = 'Sefigue, software para transportadoras';
+const resumen =
+  'Hacemos sistemas para transportadoras de carga: los papeles de cada vehículo, los vencimientos y la vida de cada llanta.';
+const hayWhatsapp = contacto.tipo === 'whatsapp';
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={resumen} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={letra} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0d1636" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={resumen} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <noscript>
+      <style is:inline>
+        .hoja button {
+          pointer-events: none;
+        }
+        .bitacora button {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="escena" aria-hidden="true"><canvas id="escena"></canvas></div>
+    <div class="etiqueta" id="etiqueta" aria-hidden="true"></div>
+
+    <header class="encabezado">
+      <a class="marca" href="#salida">Sefigue</a>
+      <a class="enlace" href={contacto.url}>{hayWhatsapp ? 'WhatsApp' : 'GitHub'}</a>
+    </header>
+
+    <main id="contenido">
+      <section class="parada noche" id="salida" aria-labelledby="t-salida">
+        <div class="toma">
+          <div class="portada">
+            <h1 id="t-salida">Que la carga salga con todo en regla</h1>
+            <p class="guia">
+              Somos Sefigue. Hacemos software para transportadoras de carga: los papeles de cada vehículo, lo que está
+              por vencerse y la vida de cada llanta.
+            </p>
+            <div class="acciones">
+              <a class="boton" href={contacto.url}>{contacto.accion}</a>
+              <a class="enlace" href="#papeles">Hacer el viaje</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="parada noche" id="papeles" aria-labelledby="t-papeles">
+        <div class="toma">
+          <div class="texto">
+            <div class="entrada">
+              <h2 id="t-papeles">Los papeles viajan con la mula</h2>
+              <p class="guia">
+                TABDOC guarda los documentos de la empresa, los vehículos y los conductores en un solo lugar, y avisa
+                quince días antes de que algo se venza.
+              </p>
+            </div>
+            <Papeles />
+          </div>
+        </div>
+      </section>
+
+      <section class="parada dia" id="bitacora" aria-labelledby="t-bitacora">
+        <div class="toma">
+          <div class="texto">
+            <div class="entrada">
+              <h2 id="t-bitacora">Si alguien cambia la historia, se nota</h2>
+              <p class="guia">
+                TABDOC sella cada movimiento con el sello del anterior. Cambie un renglón y mire qué pasa con los que
+                siguen.
+              </p>
+            </div>
+            <Bitacora />
+          </div>
+        </div>
+      </section>
+
+      <section class="parada dia" id="llantas" aria-labelledby="t-llantas">
+        <div class="toma">
+          <div class="texto">
+            <div class="entrada">
+              <h2 id="t-llantas">Veintidós llantas, cada una con su historia</h2>
+              <p class="guia">
+                RAB Tires sabe dónde está cada llanta, cuánto ha rodado y cuánto cuesta por kilómetro, desde la compra hasta
+                la basura.
+              </p>
+            </div>
+            <Llantas />
+          </div>
+        </div>
+      </section>
+
+      <section class="parada dia" id="llegada" aria-labelledby="t-llegada">
+        <div class="toma">
+          <div class="cierre">
+            <div>
+              <h2 id="t-llegada">Llegamos. ¿Hablamos?</h2>
+              <p class="guia">Cuéntenos qué se les pierde, qué se les vence o qué llevan todavía en una planilla.</p>
+              <div class="acciones">
+                <a class="boton" href={contacto.url}>{contacto.accion}</a>
+              </div>
+            </div>
+            <div>
+              <p>
+                Sefigue somos Sebastián y Manuel, dos desarrolladores en Colombia. Sebastián hace lo que no se ve:
+                servidores, datos y seguridad. Manuel hace lo que se toca: las pantallas que usan el taller y la oficina.
+              </p>
+              <p>
+                TABDOC y RAB Tires son los dos sistemas que hemos hecho para este oficio. Los papeles, las llantas y los
+                costos que ve en esta página son inventados.
+              </p>
+              <p>
+                Sebastián también hizo parte del equipo de <a class="enlace" href="https://tres-llaves.vercel.app"
+                  >Tres Llaves</a
+                >, un sistema de control de gasto en emergencias para el GovTech Hackathon 2026.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <Ruta />
+
+    <script>
+      import '../scripts/viaje';
+    </script>
+  </body>
+</html>
