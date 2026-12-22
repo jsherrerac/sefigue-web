@@ -208,7 +208,8 @@
 
 .plano button.baja::after {
   position: absolute;
-  left: -0.5rem;
+  /* Por fuera de la llanta: el número nunca queda debajo. */
+  left: -0.85rem;
   top: calc(50% + var(--lado) * var(--ancho) / 2 - 0.525rem);
 }
 
@@ -298,7 +299,7 @@
 }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
-  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
+  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1399px) and (max-height: 850px) {
   .plano {
     --ancho: 1.5rem;
     --centro: 1.7rem;

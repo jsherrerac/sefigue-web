@@ -21,7 +21,7 @@ async function abrir(width, height, estilo = '') {
   return pagina;
 }
 
-const og = await abrir(1200, 630, '.ruta, .encabezado .enlace, .acciones { display: none !important; }');
+const og = await abrir(1200, 630, '.ruta, .contacto, .acciones { display: none !important; }');
 await og.screenshot({ path: 'public/og.jpg', quality: 86 });
 
 const pagina = await abrir(1280, 800);

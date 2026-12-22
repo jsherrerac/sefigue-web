@@ -646,7 +646,7 @@ body:has(#llegada.aqui) .ruta:not(:hover, :focus-within) a:not([aria-current]) .
 }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
-  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
+  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1399px) and (max-height: 850px) {
   :root {
     --ruta: 5.1rem;
   }

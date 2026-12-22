@@ -146,7 +146,7 @@
 }
 
 .rodaje :is(.marcada, .medida) {
-  fill: #ccd4ea;
+  fill: #fff;
   font-size: 15px;
   letter-spacing: 0.02em;
   text-anchor: middle;
@@ -279,7 +279,7 @@
 
 /* Portátiles de pantalla baja. */
 @media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
-  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
+  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1399px) and (max-height: 850px) {
   .vida {
     padding-top: 1.15rem;
     --rodaje: 16.6rem;

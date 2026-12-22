@@ -46,7 +46,13 @@ pnpm build
 pnpm e2e     # la página en Chrome, en computador y celular
 ```
 
-Las pruebas de página usan el Chrome instalado y revisan accesibilidad con axe, contraste del texto sobre la escena, desbordes desde 320 px, movimiento reducido, que los paneles sirvan sin WebGL y que el texto se lea sin JavaScript.
+Con `PAGINA=https://…` las mismas pruebas corren contra una página ya publicada.
+
+Las pruebas de página usan el Chrome instalado y revisan accesibilidad con axe, contraste del texto sobre la escena y con el mouse encima, la pantalla de carga, el cuadro final, desbordes desde 320 px, movimiento reducido, que los paneles sirvan sin WebGL y que el texto se lea sin JavaScript.
+
+## Publicarla
+
+Está hecha para Vercel. `vercel.json` manda las cabeceras de seguridad, entre ellas una política de contenido que solo deja correr los scripts propios. Si cambia el script de la cabecera de `index.astro`, hay que cambiar su huella; una prueba avisa.
 
 ## Carpetas
 

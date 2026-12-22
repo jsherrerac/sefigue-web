@@ -114,6 +114,17 @@ for (const [ancho, alto] of [
       techo,
     );
     expect(fuera).toEqual([]);
+    // Y se ve: estar en su sitio no basta si sigue transparente.
+    const tenues = await page.locator('#llegada :is(h2, p, .boton)').evaluateAll((els) =>
+      els
+        .map((e) => {
+          let o = 1;
+          for (let x: Element | null = e; x; x = x.parentElement) o *= parseFloat(getComputedStyle(x).opacity);
+          return { texto: e.textContent!.trim().slice(0, 30), o };
+        })
+        .filter(({ o }) => o < 0.99),
+    );
+    expect(tenues).toEqual([]);
   });
 
 test('la página corre con la política de seguridad que manda Vercel', async ({ page }) => {

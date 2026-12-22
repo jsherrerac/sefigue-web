@@ -56,6 +56,9 @@ html {
   /* Lo que recibe el foco no puede quedar debajo del tablero. */
   scroll-padding-bottom: calc(var(--ruta) + 1rem);
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  /* El navegador corre la página por su cuenta cuando algo cambia de sitio, y al final la sacaba del último cuadro. */
+  overflow-anchor: none;
   background: var(--noche);
 }
 
@@ -484,7 +487,7 @@ html:not(.con-escena):not(.cargando) .dia {
 
 /* Portátiles de pantalla baja: todo más apretado para que el panel quepa entero. */
 @media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
-  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
+  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1399px) and (max-height: 850px) {
   :root {
     --ruta: 4.6rem;
     --radio-l: 1.5rem;

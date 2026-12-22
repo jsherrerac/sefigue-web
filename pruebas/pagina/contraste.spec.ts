@@ -37,7 +37,7 @@ test.describe('con el mouse encima el texto se sigue leyendo', () => {
       const malos: string[] = [];
       let medidos = 0;
       for (const b of await page.locator(selector).all()) {
-        if (!(await b.isVisible())) continue;
+        if (!(await b.evaluate((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })))) continue;
         await b.hover();
         await page.waitForTimeout(420);
         const medidas = await medirContraste(page, b);

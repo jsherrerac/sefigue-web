@@ -257,18 +257,24 @@ for (const ancho of [320, 390, 768, 1024, 1440])
     expect(sobra).toEqual([]);
   });
 
-test('en un portátil de 1366×650 cada panel cabe entero', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'es del diseño ancho');
-  await page.setViewportSize({ width: 1366, height: 650 });
-  await conEscena(page);
-  const techo = await page.locator('.ruta').evaluate((e) => e.getBoundingClientRect().top);
-  for (const id of ['papeles', 'bitacora', 'llantas']) {
-    await irA(page, id);
-    const caja = (await page.locator(`#panel-${id}`).boundingBox())!;
-    expect.soft(caja.y + caja.height, id).toBeLessThanOrEqual(techo);
-    expect.soft((await page.locator(`#${id} h2`).boundingBox())!.y, id).toBeGreaterThanOrEqual(0);
-  }
-});
+for (const [width, height] of [[1366, 650], [1280, 720], [1280, 800], [1536, 728]] as const)
+  test(`en un portátil de ${width}×${height} cada panel cabe entero`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'es del diseño ancho');
+    await page.setViewportSize({ width, height });
+    await conEscena(page);
+    const techo = await page.locator('.ruta').evaluate((e) => e.getBoundingClientRect().top);
+    for (const id of ['papeles', 'bitacora', 'llantas']) {
+      await irA(page, id);
+      // Con la cadena rota el panel es más alto: ese es el que tiene que caber.
+      if (id === 'bitacora') {
+        await page.locator('[data-renglon="2"] button').click();
+        await page.waitForTimeout(900);
+      }
+      const caja = (await page.locator(`#panel-${id}`).boundingBox())!;
+      expect.soft(caja.y + caja.height, id).toBeLessThanOrEqual(techo);
+      expect.soft((await page.locator(`#${id} h2`).boundingBox())!.y, id).toBeGreaterThanOrEqual(0);
+    }
+  });
 
 test('con movimiento reducido la escena queda quieta', async ({ browser, baseURL }) => {
   const contexto = await browser.newContext({ reducedMotion: 'reduce', baseURL: baseURL! });

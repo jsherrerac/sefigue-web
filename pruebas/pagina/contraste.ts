@@ -34,12 +34,24 @@ export async function medirContraste(page: Page, zona: Locator): Promise<Medida[
         if (!texto || !padre.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const estilo = getComputedStyle(padre);
         const tamano = parseFloat(estilo.fontSize);
+        // Texto solo para lectores de pantalla: ocupa un píxel y nadie lo ve.
+        let oculto = false;
+        for (let e: Element | null = padre; e && e !== z.parentElement; e = e.parentElement)
+          oculto ||= getComputedStyle(e).clipPath.startsWith('inset(50%');
+        if (oculto) continue;
         // Letra decorativa: escondida para quien no ve y tan chiquita que es textura.
         if (tamano < 9 && padre.closest('[aria-hidden="true"]')) continue;
         const rango = document.createRange();
         rango.selectNodeContents(n);
         const cajas = [...rango.getClientRects()]
           .filter((r) => r.width > 3 && r.height > 3)
+          // Lo que tapa el tablero o un botón fijo, aunque sea a medias, se lee al seguir bajando.
+          .filter((r) =>
+            [0.1, 0.5, 0.9].every((k) => {
+              const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * k);
+              return !e || z.contains(e) || e.contains(z);
+            }),
+          )
           .map((r) => [r.left, r.top, r.width, r.height]);
         if (!cajas.length) continue;
         const color = leerColor(padre instanceof SVGElement ? estilo.fill : estilo.webkitTextFillColor);
