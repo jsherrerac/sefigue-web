@@ -20,55 +20,12 @@ const filo = `M${-MARGEN} ${y(0)}H${x(0)}${tramos.join('')}H${100 + MARGEN}`;
 const ladera = `${filo}V200H${-MARGEN}Z`;
 const marco = `${-MARGEN} -10 ${100 + 2 * MARGEN} 210`;
 
-const enLadera = (p: number) => {
-  const u = Math.min(Math.max(p, 0), PARADAS.length - 1);
-  const i = Math.min(Math.floor(u), PARADAS.length - 2);
-  const k = u - i;
-  return y(i) + (y(i + 1) - y(i)) * k * k * (3 - 2 * k);
-};
-
-/* Dos lomas más cerca, como papel recortado, para que la montaña tenga cuerpo. */
-const LOMAS = [
-  'M-9 50C2 34 12 40 21 56S36 86 45 90 58 78 67 92 84 116 92 112 103 104 109 108V200H-9Z',
-  'M-9 108C4 84 16 96 27 112S46 132 56 126 74 116 84 134 98 146 109 140V200H-9Z',
-];
-
-/* Pinos en lo frío y palmas en lo caliente: qué son, en qué punto del viaje y de qué tamaño. */
-const PINO = 'M8 0l3.4 5H9.8l3 4.4h-2L14 14H9v2H7v-2H2l3.2-4.6h-2l3-4.4H4.6Z';
-const PALMA =
-  'M7.4 16c.7-3.6.6-6.3-.2-8.7C5.5 6.8 3.4 7.7 2.2 10 1.9 6.9 3.6 5.3 5.9 5.4 4.7 4 2.9 3.7 1 4.5 2.5 1.9 5.4 1.8 7.3 4.1 8.3 1.6 11 1 13.2 2.9 11.3 2.7 9.9 3.3 9.1 4.7 11.7 4.2 13.9 5.7 14.2 8.7 12.6 6.9 10.7 6.3 8.9 6.7 10 9.5 10 12.5 9.4 16Z';
-const MATAS = [
-  [PINO, -0.36, 0.8],
-  [PINO, 0.33, 1],
-  [PINO, 0.45, 0.7],
-  [PINO, 0.69, 0.9],
-  [PINO, 1.25, 0.85],
-  [PALMA, 2.34, 0.75],
-  [PALMA, 2.64, 1],
-  [PALMA, 3.34, 0.8],
-  [PALMA, 3.62, 1],
-  [PALMA, 4.34, 0.85],
-] as const;
-
 const [hora, jornada] = comoHora(PARADAS[0]!.minuto).split(/ (?=[ap]\.)/);
 const [metros] = comoAltitud(PARADAS[0]!.altitud).split(' ');
-const LLANTAS = [7, 14.2, 37.4, 44.8, 59.4];
 ---
 
 <nav class="ruta hoja noche" aria-label="Paradas del viaje">
   <div class="instrumentos">
-    <svg class="cielito" viewBox="0 0 48 48" aria-hidden="true">
-      <rect class="de-noche" width="48" height="48"></rect>
-      <rect class="de-dia" width="48" height="48"></rect>
-      <g class="astros">
-        <path class="luna" d="M27.6 6.2a7.6 7.6 0 1 0 5.6 11.9A6.6 6.6 0 0 1 27.6 6.2Z"></path>
-        <circle class="estrella" cx="12" cy="17" r="0.9"></circle>
-        <circle class="estrella" cx="39" cy="22" r="0.8"></circle>
-        <circle class="resplandor" cx="24" cy="35" r="10.5"></circle>
-        <circle class="sol" cx="24" cy="35" r="7"></circle>
-      </g>
-      <path class="cerro" d="M-2 36Q8 23 17 32T34 31 50 35V50H-2Z"></path>
-    </svg>
     <p class="reloj" id="reloj">
       <strong data-campo="hora"><span class="cifra">{hora}</span> <small>{jornada}</small></strong>
       <span class="altura">
@@ -79,40 +36,12 @@ const LLANTAS = [7, 14.2, 37.4, 44.8, 59.4];
 
   <div class="perfil" style={`--inicio:${INICIO};--tramo:${TRAMO}`}>
     <svg class="ladera falta" viewBox={marco} preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="amanecer">
-          <stop offset="0.05" stop-color="#6170e8"></stop>
-          <stop offset="0.28" stop-color="#9c7fdc"></stop>
-          <stop offset="0.4" stop-color="#e38fb4"></stop>
-          <stop offset="0.52" stop-color="#ffa67c"></stop>
-          <stop offset="0.71" stop-color="#ffd68f"></stop>
-          <stop offset="0.93" stop-color="#8cc56d"></stop>
-        </linearGradient>
-      </defs>
-      <path
-        class="lejos"
-        d="M-9 64C8 60 20 50 28 30S38 6 43 22 50 34 55 14 62 20 67 42 75 24 81 32 93 76 109 72V200H-9Z"></path>
-      <path class="cuerpo" d={ladera} fill="url(#amanecer)"></path>
-      {LOMAS.map((d) => <path class="loma" d={d} />)}
+      <path class="cuerpo" d={ladera}></path>
       <path class="filo" d={filo}></path>
     </svg>
     <svg class="ladera hecha" viewBox={marco} preserveAspectRatio="none" aria-hidden="true">
-      <path class="cuerpo" d={ladera} fill="url(#amanecer)"></path>
-      {LOMAS.map((d) => <path class="loma" d={d} />)}
       <path class="filo" d={filo}></path>
     </svg>
-    {
-      MATAS.map(([forma, p, alto]) => (
-        <svg
-          class="mata"
-          style={`left:${x(p)}%;--y:${(enLadera(p) / 100).toFixed(3)};--alto:${alto}`}
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-        >
-          <path d={forma} />
-        </svg>
-      ))
-    }
 
     <ol class="paradas">
       {
@@ -133,39 +62,7 @@ const LLANTAS = [7, 14.2, 37.4, 44.8, 59.4];
       }
     </ol>
 
-    <svg class="mulita" id="mulita" viewBox="0 0 68 24" aria-hidden="true">
-      <defs>
-        <linearGradient id="haz">
-          <stop offset="0" stop-color="#ffefc0" stop-opacity="0.85"></stop>
-          <stop offset="1" stop-color="#ffefc0" stop-opacity="0"></stop>
-        </linearGradient>
-      </defs>
-      <path class="luces" d="M65 15.4 104 10v13.4H64.6Z" fill="url(#haz)"></path>
-      <path d="M3 17.4h60v1.9H3Z" fill="#2a3058"></path>
-      <rect x="1.4" y="2.4" width="39.4" height="14.6" rx="1.7" fill="#fbfcff" stroke="#aeb8da" stroke-width="0.6"></rect>
-      <path d="M1.4 12.6h39.4v2.7a1.7 1.7 0 0 1-1.7 1.7h-36a1.7 1.7 0 0 1-1.7-1.7Z" fill="#dfe4f3"></path>
-      <path class="cinta" d="M2.6 16.2h37" fill="none"></path>
-      <text x="4.6" y="11.6" fill="#14204a">Sefigue</text>
-      <rect x="41.6" y="1.6" width="1.2" height="15" rx="0.6" fill="#c9d1e6"></rect>
-      <path
-        d="M43.2 18.2V5q0-1.6 1.6-1.6h1.9q1 0 1.7.6l3.5 3.2q1.6.3 2.2 1.4l1.8 3.7 7.6 1.2q1.6.3 1.8 1.7l.4 3Z"
-        fill="#ffc64a"></path>
-      <path d="M43.2 14.5h11.6v1H43.2Z" fill="#fff"></path>
-      <path d="M49.4 11.9V8.6h2.3q.7 0 1 .6l1.3 2.7Z" fill="#1b2657"></path>
-      <rect x="44.9" y="8.8" width="2.9" height="2.5" rx="0.5" fill="#1b2657"></rect>
-      <rect x="63.6" y="14.2" width="1.9" height="1.8" rx="0.6" fill="#fff7dc"></rect>
-      <rect x="63.4" y="17.5" width="3.4" height="2" rx="0.9" fill="#dfe5f0"></rect>
-      <path d="M54.6 19.4a4.9 4.9 0 0 1 9.6 0" fill="none" stroke="#e9a920" stroke-width="1.5"></path>
-      {
-        LLANTAS.map((cx) => (
-          <g class="llantica">
-            <circle cx={cx} cy="20.4" r="3.4" fill="#141a3a" stroke="#6d78ab" stroke-width="0.5" />
-            <circle cx={cx} cy="20.4" r="1.8" fill="#e8ecf6" />
-            <path d={`M${cx - 1.8} 20.4h3.6M${cx} 18.6v3.6`} stroke="#5c668f" stroke-width="0.7" />
-          </g>
-        ))
-      }
-    </svg>
+    <span class="va" aria-hidden="true"></span>
   </div>
 
   <div class="pedales">
@@ -185,11 +82,8 @@ const LLANTAS = [7, 14.2, 37.4, 44.8, 59.4];
     </button>
     <button type="button" class="pedal crece" id="freno">
       <svg viewBox="0 0 28 28" aria-hidden="true">
-        <g class="placa">
-          <path d="M20.6 5C20.8 11.4 18.4 14.6 13 16.8" fill="none" stroke-width="2.6"></path>
-          <path d="M6.8 13.4l8.6 9.2" stroke-width="5.6"></path>
-        </g>
-        <circle cx="20.6" cy="4.6" r="2.6" fill="currentcolor" stroke="none"></circle>
+        <path class="parar" d="M10 7.5v13M18 7.5v13"></path>
+        <path class="seguir" d="M10.5 7l10 7-10 7z"></path>
       </svg>
       <span class="dice">Frenar</span>
     </button>

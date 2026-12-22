@@ -1,28 +1,21 @@
 ---
-/**
- * El portapapeles del conductor: cinco papeles montados en un bolsillo de
- * vidrio. De cada uno se asoma la pestaña y el elegido se abre.
- */
+/** El expediente del vehículo: cinco documentos en fichas; el elegido se abre. */
 import { avisoDe, DOCUMENTOS, porVencer } from '../datos/documentos';
-import { BADAJO, CAMPANA, parteDelReloj, QR, TRAMA } from '../datos/trazos';
+import { BADAJO, CAMPANA, parteDeLaRegla, TRAMA } from '../datos/trazos';
 import Documento from './Documento.astro';
 
 const primero = DOCUMENTOS[0]!;
-const estilo = (d: (typeof DOCUMENTOS)[number], i: number) =>
-  `--i: ${i}; --hoja: ${d.papel}; --tinta-hoja: ${d.tinta}; --parte: ${parteDelReloj(d.dias).toFixed(3)}`;
 ---
 
 <div class="hoja" id="panel-papeles">
   <svg class="solo-lector" aria-hidden="true">
     <symbol id="trama" viewBox="0 0 200 200"><path d={TRAMA}></path></symbol>
-    <symbol id="qr" viewBox="0 0 21 21"><path d={QR}></path></symbol>
-    <path id="vuelta-sello" d="M50 18.5a31.5 31.5 0 1 1-.1 0"></path>
   </svg>
 
   <ul class="papeles">
     {
       DOCUMENTOS.map((d, i) => (
-        <li class:list={['papel', { abierto: i === 0, urge: porVencer(d) }]} style={estilo(d, i)}>
+        <li class:list={['papel', { abierto: i === 0, urge: porVencer(d) }]} style={`--i: ${i}; --parte: ${parteDeLaRegla(d.dias).toFixed(3)}`}>
           <button type="button" data-documento={i} aria-pressed={i === 0 ? 'true' : 'false'}>
             <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
               <path d={d.escudo} />
@@ -39,13 +32,7 @@ const estilo = (d: (typeof DOCUMENTOS)[number], i: number) =>
     }
   </ul>
 
-  <svg class="gancho" viewBox="0 0 120 40" aria-hidden="true">
-    <path class="manija" d="M36 24V13A11 11 0 0 1 47 2h26a11 11 0 0 1 11 11v11zM60 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
-    <rect class="placa-gancho" x="4" y="17" width="112" height="21" rx="8"></rect>
-    <path class="destello" d="M13 21.5h94"></path>
-  </svg>
-
-  <div class="labio">
+  <div class="pie-papeles">
     <div class:list={['aviso', { urge: porVencer(primero) }]}>
       <svg class="campana" viewBox="0 0 24 24" aria-hidden="true">
         <g class="mecer">

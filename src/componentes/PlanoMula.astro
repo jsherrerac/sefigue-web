@@ -1,7 +1,7 @@
 ---
 /**
- * La mula vista desde arriba, con la cabina a la derecha. Es solo el dibujo:
- * las llantas las pone Llantas.astro encima.
+ * La mula vista desde arriba, como plano de taller: solo línea. Las llantas las
+ * pone Llantas.astro encima.
  *
  * El cabezote está en centímetros, con las medidas del modelo 3D (mula.ts). El
  * tráiler es de CSS para que en celular se acorte sin aplastar las llantas.
@@ -16,84 +16,30 @@ const { ejes } = Astro.props;
 
 <div class="mula" aria-hidden="true">
   <svg class="cabezote" viewBox="0 0 570 340" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="pm-amarillo" x2="0" y2="1">
-        <stop offset="0" stop-color="#e09a12"></stop>
-        <stop offset="0.16" stop-color="#ffc940"></stop>
-        <stop offset="0.36" stop-color="#ffe08a"></stop>
-        <stop offset="0.62" stop-color="#ffc233"></stop>
-        <stop offset="1" stop-color="#d38907"></stop>
-      </linearGradient>
-      <linearGradient id="pm-cromo" x2="0" y2="1">
-        <stop offset="0" stop-color="#8f9bb8"></stop>
-        <stop offset="0.3" stop-color="#ffffff"></stop>
-        <stop offset="0.55" stop-color="#aab4cb"></stop>
-        <stop offset="1" stop-color="#7884a3"></stop>
-      </linearGradient>
-      <linearGradient id="pm-vidrio" x2="1" y2="0.6">
-        <stop offset="0" stop-color="#1b2a5c"></stop>
-        <stop offset="0.45" stop-color="#5a78b8"></stop>
-        <stop offset="0.55" stop-color="#22336a"></stop>
-        <stop offset="1" stop-color="#141f49"></stop>
-      </linearGradient>
-    </defs>
-
-    <!-- Bastidor que asoma entre la cabina y el tráiler -->
-    <path d="M0 122h60v16H0zM0 202h60v16H0z" fill="#3a4568"></path>
-
+    <path class="fina" d="M0 122h60M0 138h60M0 202h60M0 218h60"></path>
     {/* Lo que va a lado y lado se dibuja una vez y se refleja. */}
     {
       LADOS.map((lado) => (
         <g transform={`translate(0 170) scale(1 ${lado})`}>
-          <rect x="80" y="70" width="180" height="60" rx="16" fill="url(#pm-cromo)" />
-          <path d="M112 70h9v60h-9zM214 70h9v60h-9z" fill="#3a4568" />
-          <path d="M340 70c4-30 172-34 180 2l2 34c0 14-10 20-22 20H360c-14 0-22-8-22-22z" fill="url(#pm-amarillo)" />
-          <path d="M344 96c30-10 140-10 172 0" fill="none" stroke="#b97705" stroke-width="3" opacity="0.6" />
-          <rect x="514" y="84" width="18" height="34" rx="7" fill="#fff6d8" stroke="#8f9bb8" stroke-width="3" />
-          <path d="M284 108v32" stroke="#3a4568" stroke-width="6" />
-          <rect x="277" y="136" width="15" height="28" rx="6" fill="url(#pm-cromo)" stroke="#5b678c" stroke-width="2" />
+          <rect x="80" y="70" width="180" height="60" rx="14" />
+          <path class="fina" d="M112 70v60M214 70v60" />
+          <path d="M340 70c4-30 172-34 180 2l2 34c0 14-10 20-22 20H360c-14 0-22-8-22-22z" />
+          <path class="fina" d="M284 108v32" />
+          <rect x="277" y="136" width="15" height="28" rx="5" />
         </g>
       ))
     }
-
-    <!-- Bómper, persiana y capó -->
-    <path
-      d="M536 52c18 0 28 14 30 40 3 40 3 116 0 156-2 26-12 40-30 40-6 0-8-6-5-14 10-60 10-148 0-208-3-8-1-14 5-14z"
-      fill="url(#pm-cromo)"
-      stroke="#6c789a"
-      stroke-width="2"></path>
-    <rect x="528" y="112" width="17" height="116" rx="7" fill="#2a3459"></rect>
-    <path d="M294 88l232 14c12 1 18 8 18 20v96c0 12-6 19-18 20l-232 14z" fill="url(#pm-amarillo)"></path>
-    <path d="M300 128l226 8M300 212l226-8" fill="none" stroke="#b97705" stroke-width="3" opacity="0.55"></path>
-    <path d="M306 170h222" stroke="#fff3c4" stroke-width="5" opacity="0.75"></path>
-    <path d="M330 104h46M330 236h46" stroke="#a96b02" stroke-width="5" stroke-dasharray="7 6" opacity="0.7"></path>
-
-    <!-- Cabina con camarote, panorámico, visera y luces de techo -->
-    <path d="M50 54h206c26 2 50 10 58 40 4 40 4 112 0 152-8 30-32 38-58 40H50c-10 0-16-6-16-16V70c0-10 6-16 16-16z" fill="url(#pm-amarillo)"></path>
-    <path d="M262 74c22 4 34 12 39 28 4 38 4 98 0 136-5 16-17 24-39 28 8-60 8-132 0-192z" fill="url(#pm-vidrio)"></path>
-    <path d="M288 168l12-44M288 172l12 44" stroke="#dfe7f7" stroke-width="2.5" opacity="0.7"></path>
-    <path d="M244 60c14 0 22 3 24 10 9 62 9 138 0 200-2 7-10 10-24 10 7-66 7-154 0-220z" fill="#ffd25c" stroke="#b97705" stroke-width="2"></path>
-    <path d="M46 92c44-10 96-10 146 4 9 48 9 100 0 148-50 14-102 14-146 4z" fill="#ffffff" opacity="0.22"></path>
-    <path d="M46 92c44-10 96-10 146 4 9 48 9 100 0 148-50 14-102 14-146 4" fill="none" stroke="#b97705" stroke-width="3" opacity="0.5"></path>
-    {[90, 130, 170, 210, 250].map((y) => <rect x="222" y={y - 9} width="11" height="18" rx="5" fill="#ff9d1f" stroke="#fff1c9" stroke-width="2" />)}
-    <text x="119" y="181" text-anchor="middle" font-size="31" font-weight="700" fill="#14204a">SFG 000</text>
-
-    <!-- Exostos -->
-    {
-      [72, 268].map((y) => (
-        <>
-          <circle cx="16" cy={y} r="13" fill="url(#pm-cromo)" stroke="#5b678c" stroke-width="2" />
-          <circle cx="16" cy={y} r="6.5" fill="#1b2447" />
-        </>
-      ))
-    }
+    <path d="M536 52c18 0 28 14 30 40 3 40 3 116 0 156-2 26-12 40-30 40-6 0-8-6-5-14 10-60 10-148 0-208-3-8-1-14 5-14z"></path>
+    <path d="M294 88l232 14c12 1 18 8 18 20v96c0 12-6 19-18 20l-232 14z"></path>
+    <path class="fina" d="M300 128l226 8M300 212l226-8M306 170h222"></path>
+    <path d="M50 54h206c26 2 50 10 58 40 4 40 4 112 0 152-8 30-32 38-58 40H50c-10 0-16-6-16-16V70c0-10 6-16 16-16z"></path>
+    <path class="vidrio" d="M262 74c22 4 34 12 39 28 4 38 4 98 0 136-5 16-17 24-39 28 8-60 8-132 0-192z"></path>
+    <path class="fina" d="M46 92c44-10 96-10 146 4 9 48 9 100 0 148-50 14-102 14-146 4"></path>
+    <text x="119" y="181" text-anchor="middle" font-size="31">SFG 000</text>
+    {[72, 268].map((y) => <circle cx="16" cy={y} r="12" />)}
   </svg>
 
-  <div class="trailer">
-    <span class="techo">Sefigue</span>
-    <i></i>
-    <i></i>
-  </div>
+  <div class="trailer"><span class="techo">Sefigue</span></div>
 
   {ejes.map((eje, i) => <i class:list={['eje', { motriz: i < 2 }]} style={`--eje:${eje}`} />)}
 </div>

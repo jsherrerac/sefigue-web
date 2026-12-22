@@ -1,14 +1,14 @@
-/* La cara de un papel abierto: reloj de los días, renglones, trama, sello y QR. */
+/* Un documento abierto: días, datos y trama. Todo en línea fina, como el plano de la carga. */
 .cara {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 11.5rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.3rem;
+  gap: 1.8rem;
   height: var(--cara);
-  padding: 0 1rem 0.75rem 1.1rem;
+  padding: 0 1.3rem 0.7rem;
   /* Lo tapado no se lee, ni con los ojos ni con el lector de pantalla. */
   visibility: hidden;
-  transition: visibility 0s 0.55s;
+  transition: visibility 0s 0.45s;
 }
 
 .abierto .cara {
@@ -16,92 +16,69 @@
   transition-delay: 0s;
 }
 
-/* Reloj, como el del tanque: el primer cuarto son los 15 días de aviso. */
-.reloj-papel {
-  width: calc(var(--dibujo) * 1.2);
-}
-
-.reloj-papel svg {
-  display: block;
-  overflow: visible;
-  fill: none;
-}
-
-.reloj-papel .resto,
-.reloj-papel .zona {
-  stroke-width: 10;
-}
-
-.reloj-papel .resto {
-  stroke: color-mix(in srgb, var(--tinta-hoja) 34%, var(--hoja));
-}
-
-.reloj-papel .zona {
-  stroke: var(--alerta);
-}
-
-.reloj-papel .rayas {
-  stroke: var(--hoja);
-  stroke-width: 1.6;
-}
-
-.reloj-papel .quince {
-  stroke: var(--tinta);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
-.reloj-papel :is(.campanita, .aguja) {
-  fill: var(--tinta);
-}
-
-.campanita text {
-  font-size: 11px;
-  font-weight: 700;
-  text-anchor: end;
-}
-
-.reloj-papel .aguja {
-  transform-box: view-box;
-  transform-origin: 70px 70px;
-  rotate: -90deg;
-  /* Vuelve a cero cuando el papel ya quedó tapado. */
-  transition: rotate 0s 0.55s;
-}
-
-.abierto .aguja {
-  rotate: calc(-90deg + var(--parte) * 180deg);
-  transition: rotate 1s var(--resorte) 0.12s;
-}
-
-.quedan {
-  margin-top: 0.1rem;
-  text-align: center;
-  font-size: 1rem;
-  font-weight: 600;
+.quedan p {
+  font-size: 1.0625rem;
   line-height: 1;
 }
 
 .quedan b {
-  font-size: 1.85rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  margin-right: 0.1rem;
+  font-size: 3.4rem;
+  font-weight: 500;
+  letter-spacing: -0.055em;
   font-variant-numeric: tabular-nums;
 }
 
 .urge .quedan b {
-  color: var(--alerta);
+  color: var(--durazno);
 }
 
-/* Renglones del formato, llenos a máquina. */
+/* La regla no es pareja: el primer cuarto son los 15 días de aviso. */
+.regla {
+  position: relative;
+  height: 2.1rem;
+  margin-top: 0.75rem;
+  background:
+    linear-gradient(var(--durazno) 0 0) 0 0.3rem / calc(var(--aviso) * 100%) 2px no-repeat,
+    linear-gradient(rgb(205 212 255 / 0.4) 0 0) 0 calc(0.3rem + 0.5px) / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent calc(var(--aviso) * 100% - 1px), var(--linea-ficha) 0 calc(var(--aviso) * 100%), transparent 0)
+      0 0 / 100% 0.65rem no-repeat;
+}
+
+.regla i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-left: -0.32rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ficha-abierta);
+  transition: left 0s 0.45s;
+}
+
+.abierto .regla i {
+  left: calc(var(--parte) * 100%);
+  transition: left 0.8s var(--suave) 0.1s;
+}
+
+.regla span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--suave-panel);
+}
+
 .renglones {
   display: grid;
-  gap: 0.3rem;
 }
 
 .renglones div {
-  padding-bottom: 0.14rem;
-  border-bottom: 1.5px dotted color-mix(in srgb, var(--tinta-hoja) 55%, transparent);
+  padding: 0.24rem 0 0.28rem;
+  border-bottom: 1px solid rgb(205 212 255 / 0.2);
   line-height: 1.16;
 }
 
@@ -111,166 +88,84 @@
 
 .renglones dt {
   font-size: 0.8125rem;
-  color: var(--tinta-suave);
+  color: var(--suave-panel);
 }
 
 .renglones dd {
   font-size: 1rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 550;
   white-space: nowrap;
 }
 
-/* La placa, dibujada como la que lleva la mula: blanca, con sus dos tornillos. */
-.renglones .matricula {
-  width: fit-content;
-  margin: 0.1rem 0 0.12rem;
-  padding: 0 0.95rem;
-  border: 1.5px solid var(--tinta);
-  border-radius: 0.3rem;
-  background:
-    radial-gradient(circle at 0.42rem 50%, var(--tinta) 1.3px, transparent 1.8px),
-    radial-gradient(circle at calc(100% - 0.42rem) 50%, var(--tinta) 1.3px, transparent 1.8px),
-    #fff;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+.sellado {
+  position: relative;
+  width: calc(var(--dibujo) * 0.96);
 }
 
-/* Escudo en la mitad de la trama, con el sello puesto encima. */
-.sellado {
-  --lado: calc(var(--dibujo) * 0.93);
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  height: 100%;
+.sellado svg {
+  display: block;
+  fill: none;
+  stroke: var(--linea-ficha);
 }
 
 .trama {
-  width: var(--lado);
-  fill: none;
-  stroke: var(--tinta-hoja);
-  stroke-width: 0.55;
-  opacity: 0.62;
+  stroke-width: 0.5;
+  opacity: 0.5;
 }
 
-.escudo {
+.sellado .escudo {
   position: absolute;
-  left: calc(var(--lado) * 0.375);
-  width: calc(var(--lado) * 0.25);
-  fill: none;
-  stroke: var(--tinta-hoja);
-  stroke-width: 1.7;
+  inset: 38%;
+  width: 24%;
+  stroke-width: 1.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.sello-papel {
-  position: absolute;
-  left: calc(var(--lado) * 0.62);
-  bottom: -0.2rem;
-  width: 4.6rem;
-  rotate: -14deg;
-  fill: none;
-  stroke: #5a3fa0;
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-  opacity: 0.86;
-}
-
-.sello-papel text {
-  fill: #5a3fa0;
-  stroke: none;
-  font-size: 8.6px;
-  font-weight: 700;
-}
-
-.qr {
-  width: 5rem;
-  fill: var(--tinta);
-}
-
-/* Mediano: primero se van la trama y el sello, y después el QR. */
-@container (max-width: 33rem) {
+@container (max-width: 36rem) {
   .cara {
-    gap: 0.9rem;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.4rem;
   }
 
-  .sellado > :not(.qr) {
-    display: none;
-  }
-}
-
-@container (max-width: 27rem) {
   .sellado {
     display: none;
   }
 }
 
-/* Celular: arriba el reloj y la trama, abajo los renglones y el QR. */
+/* Celular: arriba los días y la trama, abajo los datos. */
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
-  @container (max-width: 26rem) {
+  @container (max-width: 29rem) {
     .cara {
-      grid-template: 'reloj sellado' var(--dibujo) 'renglones renglones' 1fr / minmax(0, 1fr) auto;
-      gap: 0.5rem;
-      padding: 0 0.9rem 0.8rem;
+      grid-template: 'quedan sellado' var(--dibujo) 'renglones renglones' 1fr / minmax(0, 1fr) auto;
+      gap: 0.6rem 1.2rem;
+      padding-inline: 0.9rem;
     }
 
-    .reloj-papel {
-      grid-area: reloj;
-      max-width: 100%;
+    .quedan {
+      grid-area: quedan;
     }
 
     .renglones {
       grid-area: renglones;
-      gap: 0.22rem;
-      padding-right: 5.2rem;
+      align-self: start;
     }
 
     .sellado {
-      grid-area: sellado;
-      display: flex;
-    }
-
-    .sellado > :not(.qr) {
       display: block;
-    }
-
-    .sello-papel {
-      right: -0.25rem;
-      bottom: -0.5rem;
-      left: auto;
-      width: 4.1rem;
-    }
-
-    .qr {
-      position: absolute;
-      top: calc(100% + 0.75rem);
-      right: 0;
-      width: 4.6rem;
+      grid-area: sellado;
     }
   }
 }
 
 /* Portátiles de pantalla baja: los tres renglones caben apretados. */
-@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 700px) {
-  .renglones {
-    gap: 0.1rem;
-  }
-
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px) {
   .renglones div {
-    line-height: 1.1;
-  }
-
-  .renglones dt {
-    font-size: 0.75rem;
+    padding: 0.14rem 0 0.18rem;
+    line-height: 1.12;
   }
 
   .renglones dd {
     font-size: 0.9375rem;
-  }
-
-  .renglones .matricula {
-    margin: 0.06rem 0 0.08rem;
   }
 }

@@ -10,18 +10,18 @@ interface Ordenes {
 const AMANECE = 1.5;
 
 /**
- * Altura e inclinación en la ladera dibujada. Cada pueblo queda en un plano y
- * entre dos hay una bajada, la misma curva que pinta Ruta.astro.
+ * Altura en la ladera dibujada. Cada pueblo queda en un plano y entre dos hay
+ * una bajada, la misma curva que pinta Ruta.astro.
  */
 function enLadera(p: number) {
   const i = Math.min(Math.floor(p), PARADAS.length - 2);
   const k = p - i;
   const a = alturaEnPerfil(PARADAS[i]!.altitud);
   const b = alturaEnPerfil(PARADAS[i + 1]!.altitud);
-  return { y: a + (b - a) * k * k * (3 - 2 * k), pendiente: (b - a) * 6 * k * (1 - k) };
+  return a + (b - a) * k * k * (3 - 2 * k);
 }
 
-/** El tablero de abajo: reloj, bajada con la mulita, freno y pito. */
+/** El tablero de abajo: reloj, bajada, freno y pito. */
 export function montarTablero({ detener }: Ordenes) {
   const ruta = $('.ruta');
   const enlaces = $$<HTMLAnchorElement>('.paradas a');
@@ -55,10 +55,8 @@ export function montarTablero({ detener }: Ordenes) {
   return {
     /** Posición en el viaje: 0 es Bogotá y 4 es Honda. */
     mostrar(p: number) {
-      const { y, pendiente } = enLadera(p);
       ruta.style.setProperty('--p', p.toFixed(4));
-      ruta.style.setProperty('--y', y.toFixed(4));
-      ruta.style.setProperty('--pendiente', pendiente.toFixed(4));
+      ruta.style.setProperty('--y', enLadera(p).toFixed(4));
       const { altitud, minuto } = enRuta(p);
       [hora.textContent, jornada.textContent] = comoHora(minuto).split(/ (?=[ap]\.)/) as [string, string];
       metros.textContent = comoAltitud(altitud).replace(' m', '');

@@ -1,50 +1,22 @@
 ---
-/** La cara de un papel: el reloj de los días que quedan, sus renglones, la trama con el escudo, el sello y el QR. */
+/** Lo que se ve de un documento abierto: los días que quedan sobre una regla, sus datos y la trama de seguridad. */
 import '../estilos/documento.css';
 import { DIAS_DE_AVISO, type Documento } from '../datos/documentos';
-import {
-  AGUJA,
-  arcoDelReloj,
-  BADAJO,
-  BORDE_SELLO,
-  CAMPANA,
-  CENTRO_SELLO,
-  enReloj,
-  parteDelReloj,
-  RELOJ,
-} from '../datos/trazos';
+import { parteDeLaRegla } from '../datos/trazos';
 
 interface Props {
   documento: Documento;
 }
 const { documento: d } = Astro.props;
-const aviso = parteDelReloj(DIAS_DE_AVISO);
-const marca = enReloj(aviso, RELOJ.radio + 14);
-const rayas = [30, 60, 120, 240].map((dias) => {
-  const [a, b] = [enReloj(parteDelReloj(dias), 53), enReloj(parteDelReloj(dias), 47)];
-  return `M${a.x} ${a.y}L${b.x} ${b.y}`;
-});
-const [antes, despues] = [enReloj(aviso, 57), enReloj(aviso, 43)];
 ---
 
 <div class="cara">
-  <div class="reloj-papel" aria-hidden="true">
-    <svg viewBox="0 0 140 76">
-      <path class="resto" d={arcoDelReloj(aviso, 1)}></path>
-      <path class="zona" d={arcoDelReloj(0, aviso)}></path>
-      <path class="rayas" d={rayas.join('')}></path>
-      <path class="quince" d={`M${antes.x} ${antes.y}L${despues.x} ${despues.y}`}></path>
-      <g class="campanita" transform={`translate(${marca.x - 13} ${marca.y - 8})`}>
-        <path d={CAMPANA} transform="scale(0.5)"></path>
-        <path d={BADAJO} transform="scale(0.5)"></path>
-        <text x="-1" y="10">15</text>
-      </g>
-      <g class="aguja">
-        <path d={AGUJA}></path>
-        <circle cx={RELOJ.x} cy={RELOJ.y} r="5.5"></circle>
-      </g>
-    </svg>
-    <p class="quedan"><b>{d.dias}</b> días</p>
+  <div class="quedan">
+    <p><b>{d.dias}</b> días</p>
+    <div class="regla" style={`--aviso: ${parteDeLaRegla(DIAS_DE_AVISO)}`} aria-hidden="true">
+      <i></i>
+      <span>Aviso: {DIAS_DE_AVISO} días</span>
+    </div>
   </div>
 
   <dl class="renglones">
@@ -52,7 +24,7 @@ const [antes, despues] = [enReloj(aviso, 57), enReloj(aviso, 43)];
       d.renglones.map(([que, dice]) => (
         <div>
           <dt>{que}</dt>
-          <dd class:list={{ matricula: que === 'Placa' }}>{dice}</dd>
+          <dd>{dice}</dd>
         </div>
       ))
     }
@@ -61,12 +33,5 @@ const [antes, despues] = [enReloj(aviso, 57), enReloj(aviso, 43)];
   <div class="sellado" aria-hidden="true">
     <svg class="trama" viewBox="0 0 200 200"><use href="#trama"></use></svg>
     <svg class="escudo" viewBox="0 0 24 24"><path d={d.escudo}></path></svg>
-    <svg class="sello-papel" viewBox="0 0 100 100">
-      <path d={BORDE_SELLO}></path>
-      <circle cx="50" cy="50" r="27"></circle>
-      <path d={CENTRO_SELLO}></path>
-      <text><textPath href="#vuelta-sello" textLength="194">Papel de ejemplo * Papel de ejemplo *</textPath></text>
-    </svg>
-    <svg class="qr" viewBox="-2 -2 25 25"><use href="#qr"></use></svg>
   </div>
 </div>

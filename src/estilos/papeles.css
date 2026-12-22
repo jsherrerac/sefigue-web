@@ -1,107 +1,85 @@
 /*
- * El portapapeles del conductor: cinco papeles en un bolsillo de vidrio, como
- * las tarjetas de una billetera. Todos miden lo mismo y cada uno tapa al de
- * atrás; el elegido queda a la vista porque los que siguen bajan.
+ * El expediente: cinco fichas del mismo color, separadas por una línea. Todas
+ * miden lo mismo y cada una tapa a la de atrás; la elegida queda a la vista
+ * porque las que siguen bajan.
  */
 #panel-papeles {
+  --ficha: #161d4c;
+  --ficha-abierta: #1e2760;
+  --linea-ficha: #cdd4ff;
   container-type: inline-size;
   width: min(43vw, 42rem);
-  padding-top: 0.75rem;
 }
 
 .papeles {
-  --pestana: 2.4rem;
+  --pestana: 2.5rem;
   --cara: clamp(7.75rem, 19svh, 8.4rem);
-  /* Lo que miden de alto el reloj y la trama. */
+  /* Lo que mide de alto la trama. */
   --dibujo: var(--cara);
-  /* Lo que el papel sigue por detrás del labio. */
-  --adentro: 1.1rem;
   position: relative;
   height: calc(var(--pestana) * 5 + var(--cara));
   padding: 0;
   list-style: none;
-  /* Se corta por debajo, detrás del labio. A la derecha no: por ahí entran volando desde el tráiler. */
-  --fondo: calc(100% + var(--adentro));
-  clip-path: polygon(-6rem -60rem, 200vw -60rem, 200vw 60rem, 100% 60rem, 100% var(--fondo), -6rem var(--fondo));
+  clip-path: inset(-0.6rem -1rem 0);
 }
 
 .papel {
   --abajo: 0;
-  --saca: 0rem;
   position: absolute;
-  inset: 0 0.75rem auto;
-  height: calc(var(--pestana) + var(--cara) + var(--adentro) + 1rem);
-  isolation: isolate;
-  color: var(--tinta);
-  translate: 0 calc(var(--i) * var(--pestana) + var(--abajo) * var(--cara) - var(--saca));
-  transform-origin: 50% 1.2rem;
+  inset: 0 0 auto;
+  height: calc(var(--pestana) + var(--cara));
+  border-top: 1px solid rgb(205 212 255 / 0.2);
+  background: var(--ficha);
+  color: #fff;
+  translate: 0 calc(var(--i) * var(--pestana) + var(--abajo) * var(--cara));
   transition:
-    translate 0.62s var(--resorte),
-    scale 0.45s var(--resorte);
+    translate 0.5s var(--suave),
+    background-color 0.25s ease;
+}
+
+.papel:first-child {
+  border-top: 0;
+  border-radius: var(--radio-l) var(--radio-l) 0 0;
+}
+
+.papel.abierto {
+  background: var(--ficha-abierta);
 }
 
 .papel.abierto ~ .papel {
   --abajo: 1;
 }
 
-/* La hoja va aparte para quedar un poquito torcida sin torcer la letra. */
-.papel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 0.95rem 0.95rem 0.3rem 0.3rem;
-  background:
-    linear-gradient(rgb(255 255 255 / 0.8), transparent 0.8rem),
-    linear-gradient(100deg, transparent 45%, rgb(255 160 104 / 0.2)),
-    var(--hoja);
-  box-shadow:
-    0 -0.3rem 1.1rem -0.15rem rgb(8 12 44 / 0.42),
-    inset 0 1px 0 #fff;
-  rotate: 0.22deg;
-  transition: rotate 0.45s var(--resorte);
-}
-
-.papel:nth-child(odd)::before {
-  rotate: -0.28deg;
-}
-
 .papel button {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.75rem;
   width: 100%;
   height: var(--pestana);
-  padding: 0 0.85rem 0 1rem;
+  padding: 0 1.3rem;
   border: 0;
-  border-radius: 0.95rem 0.95rem 0 0;
   background: none;
-  color: var(--tinta);
+  color: #fff;
   text-align: left;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
   line-height: 1.1;
+  transition: scale 0.4s var(--suave);
 }
 
-/* La pestaña se deja coger también por el pedacito que asoma al levantarse. */
-.papel button::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 -0.5rem;
+.abierto button {
+  font-weight: 650;
 }
 
 .papel button:focus-visible {
-  outline: 3px solid var(--tinta);
-  outline-offset: -5px;
+  outline-offset: -4px;
 }
 
 .icono {
   flex: none;
-  width: 1.4rem;
+  width: 1.25rem;
   fill: none;
-  stroke: var(--tinta-hoja);
-  stroke-width: 1.9;
+  stroke: var(--linea-ficha);
+  stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -109,139 +87,86 @@
 .plazo {
   flex: none;
   margin-left: auto;
-  padding: 0.16rem 0.7rem 0.2rem;
-  border-radius: var(--pildora);
   font-size: var(--t-pie);
-  font-weight: 600;
-  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--suave-panel);
   font-variant-numeric: tabular-nums;
 }
 
+/* Lo que está por vencerse se distingue por el color y por el punto. */
 .urge .plazo {
-  background: var(--alerta);
-  color: #fff;
+  font-weight: 650;
+  color: var(--durazno);
 }
 
-/* Como quien la va a sacar del bolsillo. */
+.urge .plazo::before {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: currentcolor;
+  vertical-align: 0.08em;
+}
+
 .papel:not(.abierto):has(button:focus-visible) {
-  --saca: 0.4rem;
-  scale: 1.02;
+  background: #2a3478;
+}
+
+/* Crece lo escrito y no la ficha: si no, se asoma por los lados de las que tiene debajo. */
+.papel:not(.abierto) button:focus-visible {
+  scale: 1.025;
 }
 
 @media (hover: hover) {
   .papel:not(.abierto):hover {
-    --saca: 0.4rem;
-    scale: 1.02;
+    background: #2a3478;
   }
 
-  .papel:not(.abierto):hover::before {
-    rotate: 0deg;
+  .papel:not(.abierto) button:hover {
+    scale: 1.025;
   }
 }
 
-/* El gancho del portapapeles, que aprieta cuando ya están todos los papeles. */
-.gancho {
-  position: absolute;
-  z-index: 2;
-  top: -0.6rem;
-  left: calc(50% - 2.75rem);
-  width: 5.5rem;
-  overflow: visible;
-  filter: drop-shadow(0 0.35rem 0.3rem rgb(20 32 74 / 0.3));
-  pointer-events: none;
-}
-
-.gancho .manija {
-  fill: #e39a1c;
-  fill-rule: evenodd;
-}
-
-.gancho .placa-gancho {
-  fill: var(--faro);
-}
-
-.gancho .destello {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.75);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
-/* El frente del bolsillo, con su costura. */
-.labio {
-  position: relative;
-  z-index: 2;
+.pie-papeles {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  height: 3.45rem;
-  padding: 0.4rem 0 0 1.3rem;
+  gap: 1.5rem;
+  min-height: 3.6rem;
+  padding: 0.55rem 1.3rem 0.65rem;
+  border-top: 1px solid rgb(205 212 255 / 0.2);
 }
 
-.labio::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 0 0 var(--radio-l) var(--radio-l);
-  background: linear-gradient(rgb(150 140 214 / 0.42), rgb(30 35 92 / 0.94) 1.15rem, rgb(20 26 74 / 0.96));
-  backdrop-filter: blur(5px);
-  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.5);
-}
-
-.labio::after {
-  content: '';
-  position: absolute;
-  inset: 0.45rem 0.45rem 0.45rem;
-  z-index: -1;
-  border: 1.5px dashed rgb(255 255 255 / 0.28);
-  border-top: 0;
-  border-radius: 0 0 calc(var(--radio-l) - 0.45rem) calc(var(--radio-l) - 0.45rem);
-}
-
-.labio .ejemplo {
-  padding-top: 0.85rem;
+.pie-papeles .ejemplo {
+  flex: none;
   font-size: var(--t-pie);
 }
 
-/* El aviso de TABDOC: sale de la esquina del bolsillo. */
 .aviso {
-  order: 2;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  max-width: min(30rem, 76%);
-  min-height: 3.7rem;
-  margin-right: -0.9rem;
-  padding: 0.5rem 1.25rem 0.55rem 0.6rem;
-  border-radius: 1.3rem;
-  background: #e9ebff;
-  color: var(--tinta);
+  gap: 0.75rem;
+  max-width: 30rem;
+  color: #fff;
   font-size: 0.9688rem;
-  font-weight: 500;
   line-height: 1.3;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 1.1rem 2.2rem -0.6rem rgb(4 8 32 / 0.8);
-}
-
-.aviso.urge {
-  background: var(--alerta-fondo);
-  color: var(--tinta);
 }
 
 .campana {
   flex: none;
-  width: 2.6rem;
-  padding: 0.5rem;
-  border-radius: 0.95rem;
-  background: var(--tinta);
-  fill: #fff;
+  width: 1.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--linea-ficha);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .urge .campana {
-  background: var(--alerta);
+  stroke: var(--durazno);
 }
 
 .campana :is(.mecer, .badajo) {
@@ -249,28 +174,18 @@
   transform-origin: 50% 14%;
 }
 
-/* Angosto: "Vence en" lo dice el papel abierto; en la pestaña solo lo oye el lector de pantalla. */
+/* Angosto: "Vence en" lo dice el documento abierto; en la ficha solo lo oye el lector de pantalla. */
 @container (max-width: 29rem) {
-  .papel button {
-    gap: 0.6rem;
-    font-size: 1rem;
-  }
-
-  .aviso {
-    font-size: 0.875rem;
-  }
-
-  .labio .ejemplo {
-    padding-top: 0.35rem;
-    line-height: 1.2;
-  }
-
   .vence {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  .aviso {
+    font-size: 0.875rem;
   }
 }
 
@@ -283,39 +198,25 @@
     --pestana: 2.9rem;
   }
 
-  /* En celular el papel abierto se para, y el aviso ocupa todo el labio. */
-  @container (max-width: 26rem) {
+  @container (max-width: 29rem) {
     .papeles {
-      --cara: 15.7rem;
-      --dibujo: 7rem;
-    }
-
-    .papel {
-      inset-inline: 0.6rem;
+      --cara: 15.2rem;
+      --dibujo: 6.6rem;
     }
 
     .papel button {
-      padding: 0 0.65rem 0 0.85rem;
+      padding-inline: 0.9rem;
     }
 
-    .labio {
-      flex-direction: column;
-      height: auto;
+    .pie-papeles {
+      display: grid;
       gap: 0.4rem;
-      padding: 0.5rem 0.4rem 0.7rem;
+      padding-inline: 0.9rem;
     }
 
-    .labio .ejemplo {
-      padding: 0 0.9rem;
-    }
-
+    /* Alto fijo: el aviso corto y el largo no mueven la página. */
     .aviso {
-      order: 0;
-      max-width: none;
-      width: 100%;
-      /* Alto fijo: el aviso corto y el largo no mueven la página. */
-      min-height: 5.2rem;
-      margin: 0;
+      min-height: 3.6rem;
     }
   }
 
@@ -329,58 +230,26 @@
     }
 
     .aviso {
-      min-height: 6.4rem;
+      min-height: 4.8rem;
     }
   }
 }
 
-/* Entrada: los papeles llegan del tráiler y se reparten uno por uno. */
+/* Entrada: las fichas aparecen en orden, una sola vez. */
 @media (prefers-reduced-motion: no-preference) {
-  html.con-js #panel-papeles:not(.repartidos) :is(.papel, .gancho, .aviso),
-  html.cargando #panel-papeles :is(.papel, .gancho, .aviso) {
+  html.con-js #panel-papeles:not(.repartidos) .papel,
+  html.cargando #panel-papeles .papel {
     opacity: 0;
   }
 
-  html:not(.cargando) #panel-papeles.repartidos {
-    & .papel {
-      animation: repartir 0.42s var(--suave) calc(var(--i) * 70ms) backwards;
-    }
-
-    & .gancho {
-      animation: apretar 0.4s var(--resorte) 0.62s backwards;
-    }
-
-    & .aviso {
-      animation: apretar 0.45s var(--resorte) 0.78s backwards;
-    }
-
-    & .abierto .sello-papel {
-      animation: sellar 0.32s cubic-bezier(0.5, 0, 0.9, 0.5) 0.3s backwards;
-    }
+  html:not(.cargando) #panel-papeles.repartidos .papel {
+    animation: aparecer-ficha 0.5s var(--suave) calc(var(--i) * 60ms) backwards;
   }
 }
 
-@keyframes repartir {
+@keyframes aparecer-ficha {
   from {
     opacity: 0;
-    transform: translate(min(46vw, 44rem), -2.5rem) rotate(11deg);
-  }
-
-  35% {
-    opacity: 1;
-  }
-}
-
-@keyframes apretar {
-  from {
-    opacity: 0;
-    transform: translateY(-1.4rem);
-  }
-}
-
-@keyframes sellar {
-  from {
-    opacity: 0;
-    scale: 1.9;
+    transform: translateX(1.5rem);
   }
 }

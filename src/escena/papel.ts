@@ -1,38 +1,19 @@
 import { DIAS_DE_AVISO, DOCUMENTOS, porVencer } from '../datos/documentos';
-import {
-  AGUJA,
-  arcoDelReloj,
-  BORDE_SELLO,
-  CENTRO_SELLO,
-  parteDelReloj,
-  QR,
-  RELOJ,
-  TRAMA,
-} from '../datos/trazos';
+import { parteDeLaRegla, TRAMA } from '../datos/trazos';
 import { LETRA, lienzo } from './lienzo';
 
 const TINTA = '#14204a';
+const LINEA = '#5b669c';
 const ALERTA = '#b93a09';
-const SELLO = '#5a3fa0';
 
-/** Deja el lienzo con la esquina en x, y, y agrandado, mientras se pinta algo. */
-function en(c: CanvasRenderingContext2D, x: number, y: number, escala: number, pintar: () => void) {
+function linea(c: CanvasRenderingContext2D, d: string, x: number, y: number, escala: number, color: string, grosor: number) {
   c.save();
   c.translate(x, y);
   c.scale(escala, escala);
-  pintar();
-  c.restore();
-}
-
-function linea(c: CanvasRenderingContext2D, d: string, color: string, grosor: number) {
   c.strokeStyle = color;
   c.lineWidth = grosor;
   c.stroke(new Path2D(d));
-}
-
-function mancha(c: CanvasRenderingContext2D, d: string, color: string) {
-  c.fillStyle = color;
-  c.fill(new Path2D(d));
+  c.restore();
 }
 
 function texto(c: CanvasRenderingContext2D, t: string, x: number, y: number, letra: string, color: string) {
@@ -41,61 +22,40 @@ function texto(c: CanvasRenderingContext2D, t: string, x: number, y: number, let
   c.fillText(t, x, y);
 }
 
-/** El documento i como hoja de papel, para colgarlo dentro del tráiler. Es el mismo del panel, parado. */
+/** El documento i como hoja de papel, para colgarlo dentro del tráiler. Lleva lo mismo que su ficha del panel. */
 export const hoja = (i: number) =>
   lienzo(384, 512, (c) => {
     const d = DOCUMENTOS[i]!;
     const urge = porVencer(d);
-    const [aviso, parte] = [parteDelReloj(DIAS_DE_AVISO), parteDelReloj(d.dias)];
+    const ancho = 332;
     c.lineCap = c.lineJoin = 'round';
-    c.fillStyle = d.papel;
+    c.fillStyle = '#fafbfe';
     c.fillRect(0, 0, 384, 512);
 
-    // Trama con el escudo en la mitad.
-    en(c, 180, 168, 0.98, () => linea(c, TRAMA, `${d.tinta}8c`, 0.7));
-    en(c, 248, 236, 2.5, () => linea(c, d.escudo, d.tinta, 1.9));
+    linea(c, TRAMA, 196, 130, 0.86, `${LINEA}70`, 0.7);
+    linea(c, d.escudo, 257, 191, 2.1, LINEA, 1.4);
 
-    // Pestaña: nombre y vencimiento.
-    texto(c, d.corto, 26, 74, `700 ${d.corto.length > 10 ? 46 : 62}px`, TINTA);
-    if (urge) {
-      c.fillStyle = ALERTA;
-      c.beginPath();
-      c.roundRect(22, 98, 340, 66, 33);
-      c.fill();
-    }
-    texto(c, `Vence en ${d.dias} días`, urge ? 48 : 26, 143, `650 ${urge ? 38 : 36}px`, urge ? '#ffffff' : TINTA);
+    texto(c, d.corto, 26, 72, `700 ${d.corto.length > 10 ? 44 : 56}px`, TINTA);
+    c.fillStyle = urge ? ALERTA : TINTA;
+    c.fillRect(26, 98, ancho, urge ? 6 : 2);
 
-    // Reloj de los días que quedan.
-    en(c, 6, 186, 1.24, () => {
-      c.lineCap = 'butt';
-      linea(c, arcoDelReloj(aviso, 1), `${d.tinta}57`, 12);
-      linea(c, arcoDelReloj(0, aviso), ALERTA, 12);
-      c.translate(RELOJ.x, RELOJ.y);
-      c.rotate((parte - 0.5) * Math.PI);
-      c.translate(-RELOJ.x, -RELOJ.y);
-      mancha(c, AGUJA, TINTA);
-      c.beginPath();
-      c.arc(RELOJ.x, RELOJ.y, 6.5, 0, Math.PI * 2);
-      c.fill();
-    });
-    c.textAlign = 'center';
-    texto(c, `${d.dias} días`, 93, 326, '700 40px', urge ? ALERTA : TINTA);
-    c.textAlign = 'left';
+    texto(c, String(d.dias), 22, 226, '600 104px', urge ? ALERTA : TINTA);
+    texto(c, 'días', 28, 266, '600 32px', TINTA);
 
-    // Renglones.
+    // La regla, con la zona de aviso marcada.
+    c.fillStyle = LINEA;
+    c.fillRect(26, 330, ancho, 2);
+    c.fillStyle = ALERTA;
+    c.fillRect(26, 328, ancho * parteDeLaRegla(DIAS_DE_AVISO), 6);
+    c.beginPath();
+    c.arc(26 + ancho * parteDeLaRegla(d.dias), 331, 9, 0, Math.PI * 2);
+    c.fillStyle = TINTA;
+    c.fill();
+
     d.renglones.forEach(([que, dice], k) => {
-      texto(c, que, 26, 368 + k * 48, '500 17px', '#3f4a72');
-      texto(c, dice, 26, 390 + k * 48, '650 22px', TINTA);
-    });
-
-    en(c, 252, 378, 5.2, () => mancha(c, QR, TINTA));
-    c.translate(262, 346);
-    c.rotate(-0.24);
-    en(c, -46, -46, 0.92, () => {
-      linea(c, BORDE_SELLO, SELLO, 2.6);
-      c.beginPath();
-      c.arc(50, 50, 30, 0, Math.PI * 2);
-      c.stroke();
-      linea(c, CENTRO_SELLO, SELLO, 2.6);
+      texto(c, que, 26, 392 + k * 42, '500 20px', LINEA);
+      c.textAlign = 'right';
+      texto(c, dice, 26 + ancho, 392 + k * 42, '600 22px', TINTA);
+      c.textAlign = 'left';
     });
   });

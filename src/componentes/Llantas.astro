@@ -71,29 +71,6 @@ const diez = Array.from({ length: 10 }, (_, i) => i * 36);
 
     <svg class="rodaje" viewBox="-184 -126 314 224" data-grupo={inicial.grupo} aria-hidden="true">
       <defs>
-        <radialGradient id="ll-caucho">
-          <stop offset="0.55" stop-color="#1a2348"></stop>
-          <stop offset="0.72" stop-color="#323e70"></stop>
-          <stop offset="0.86" stop-color="#232d58"></stop>
-          <stop offset="1" stop-color="#131a3a"></stop>
-        </radialGradient>
-        <linearGradient id="ll-aluminio" x1="0.15" y1="0" x2="0.85" y2="1">
-          <stop offset="0" stop-color="#ffffff"></stop>
-          <stop offset="0.45" stop-color="#c3cbde"></stop>
-          <stop offset="0.6" stop-color="#eef1f8"></stop>
-          <stop offset="1" stop-color="#8b97b7"></stop>
-        </linearGradient>
-        <radialGradient id="ll-plato">
-          <stop offset="0.2" stop-color="#f4f6fb"></stop>
-          <stop offset="0.78" stop-color="#b4bed5"></stop>
-          <stop offset="1" stop-color="#6d7a9f"></stop>
-        </radialGradient>
-        <linearGradient id="ll-luz" x1="0.2" y1="0" x2="0.7" y2="1">
-          <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"></stop>
-          <stop offset="0.38" stop-color="#ffffff" stop-opacity="0"></stop>
-          <stop offset="0.7" stop-color="#0b1230" stop-opacity="0"></stop>
-          <stop offset="1" stop-color="#0b1230" stop-opacity="0.4"></stop>
-        </linearGradient>
         <path id="ll-arriba" d="M-69 0a69 69 0 0 1 138 0"></path>
         <path id="ll-abajo" d="M-79 0a79 79 0 0 0 158 0"></path>
       </defs>
@@ -120,35 +97,25 @@ const diez = Array.from({ length: 10 }, (_, i) => i * 36);
       </g>
 
       <g class="viene">
-        <ellipse cx="0" cy="97" rx="66" ry="6" fill="#14204a" opacity="0.3"></ellipse>
+        <path class="piso" d="M-112 97H112"></path>
         <g class="gira">
-          <circle class="tacos" r="91" pathLength="360"></circle>
-          <circle r="91" fill="url(#ll-caucho)"></circle>
-          <circle r="86" fill="none" stroke="#0f1636" stroke-width="1.6"></circle>
-          <circle r="61" fill="none" stroke="#4a578e" stroke-width="1.4"></circle>
+          <circle class="tacos" r="93" pathLength="360"></circle>
+          <circle class="caucho" r="90"></circle>
+          <circle class="fina" r="84"></circle>
+          <circle class="fina" r="61"></circle>
           <text class="marcada"><textPath href="#ll-arriba" startOffset="50%" class="codigo">{hoja.codigo}</textPath></text>
           <text class="medida"><textPath href="#ll-abajo" startOffset="50%">295/80 R22.5</textPath></text>
-          <circle r="56" fill="url(#ll-aluminio)"></circle>
-          <circle r="50" fill="#5b688f"></circle>
-          <circle r="47" fill="url(#ll-plato)"></circle>
-          {diez.map((g) => <ellipse cx="35" rx="4.6" ry="6" transform={`rotate(${g + 18})`} fill="#26315c" stroke="#ffffff" stroke-width="1.4" />)}
-          {diez.map((g) => <circle cx="21" r="3" transform={`rotate(${g})`} fill="#ffffff" stroke="#6d7a9f" stroke-width="1.5" />)}
-          <g class="cubo direccional">
-            <circle r="14" fill="url(#ll-aluminio)" stroke="#6d7a9f" stroke-width="1.5"></circle>
-            <circle r="7.5" fill="#ffffff" stroke="#9aa6c4" stroke-width="1.5"></circle>
-          </g>
+          <circle r="55"></circle>
+          <circle class="fina" r="49"></circle>
+          {diez.map((g) => <ellipse class="hueco" cx="36" rx="4.6" ry="6" transform={`rotate(${g + 18})`} />)}
+          {diez.map((g) => <circle class="fina" cx="21" r="2.6" transform={`rotate(${g})`} />)}
+          <g class="cubo direccional"><circle r="14"></circle><circle class="fina" r="7.5"></circle></g>
           <g class="cubo traccion">
-            <circle r="14.5" fill="#8b97b7" stroke="#56638b" stroke-width="1.5"></circle>
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((g) => <circle cx="10.6" r="1.8" transform={`rotate(${g})`} fill="#f4f6fb" />)}
-            <circle r="6" fill="#c3cbde"></circle>
+            <circle r="14.5"></circle>
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((g) => <circle class="hueco" cx="10.4" r="1.5" transform={`rotate(${g})`} />)}
           </g>
-          <g class="cubo del-trailer">
-            <circle r="13.5" fill="#dfe4ef" stroke="#6d7a9f" stroke-width="1.5"></circle>
-            <circle r="8.5" fill="#26315c"></circle>
-            <circle r="5.5" fill="#e2a43a"></circle>
-          </g>
+          <g class="cubo del-trailer"><circle r="13.5"></circle><circle class="hueco" r="6"></circle></g>
         </g>
-        <circle r="95" fill="url(#ll-luz)"></circle>
       </g>
     </svg>
   </div>

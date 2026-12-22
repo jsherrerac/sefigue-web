@@ -4,7 +4,7 @@
 
 Quien nos contrata mueve carga. La página le muestra algo que conoce: la salida de Bogotá de madrugada, con la mula cargada y los papeles en regla. El scroll es la carretera y la hora avanza con la bajada.
 
-Los paneles son objetos del oficio: los papeles van en el portapapeles del conductor, cada movimiento lleva su precinto y la llanta se ve entera, con su labrado. El viaje termina con la mula parqueada y el mensaje en el costado del tráiler.
+Los paneles y el tablero hablan como un plano técnico, igual que la pantalla de carga: línea fina, tinta azul, papel blanco o azul de noche, y color solo para lo elegido y lo que está en alerta. Nada de brillos de plástico, colores pastel ni dibujos animados. El viaje termina con la mula parqueada y el mensaje en el costado del tráiler.
 
 ## Reglas
 

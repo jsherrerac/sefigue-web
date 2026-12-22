@@ -1,7 +1,7 @@
 import { primeraRuptura, RENGLONES, sellar, VERSIONES_FALSAS } from '../datos/bitacora';
 import { $, $$, quieto } from './dom';
 
-/** Lo que tarda la ruptura en llegar al precinto que sigue. El mismo número está en precinto.css. */
+/** Lo que tarda la ruptura en llegar al sello que sigue. El mismo número está en precinto.css. */
 const ENTRE_PRECINTOS = 110;
 
 /** El número viejo sale por arriba y el nuevo entra por abajo, como en un numerador. */
@@ -54,7 +54,7 @@ export function montarBitacora(alRomper: (desde: number) => void) {
     const sellos = sellar(ahora);
     const antes = rotoDesde;
     rotoDesde = primeraRuptura(guardados, sellos);
-    // La cascada baja desde el primer precinto que cambia, se rompa o se cierre.
+    // La cascada baja desde el primer sello que cambia, se rompa o se una.
     const inicio = Math.min(...[antes, rotoDesde].filter((i) => i >= 0));
     filas.forEach((fila, i) => {
       const turno = Math.max(0, i - inicio);

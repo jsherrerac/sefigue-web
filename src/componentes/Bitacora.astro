@@ -7,29 +7,6 @@ const sellos = sellar(RENGLONES);
 ---
 
 <div class="hoja" id="panel-bitacora">
-  <svg class="solo-lector" aria-hidden="true">
-    <defs>
-      <linearGradient id="precinto-metal" x2="0" y2="1">
-        <stop stop-color="#8f9bbf"></stop>
-        <stop offset="0.3" stop-color="#f1f4fc"></stop>
-        <stop offset="0.55" stop-color="#b3bdd9"></stop>
-        <stop offset="1" stop-color="#5f6a94"></stop>
-      </linearGradient>
-      <linearGradient id="precinto-volumen" x2="0" y2="1">
-        <stop stop-color="#fff" stop-opacity="0.24"></stop>
-        <stop offset="0.24" stop-color="#fff" stop-opacity="0.03"></stop>
-        <stop offset="0.6" stop-color="#050a2c" stop-opacity="0"></stop>
-        <stop offset="1" stop-color="#050a2c" stop-opacity="0.42"></stop>
-      </linearGradient>
-      <linearGradient id="precinto-destello">
-        <stop stop-color="#fff" stop-opacity="0"></stop>
-        <stop offset="0.5" stop-color="#fff" stop-opacity="0.62"></stop>
-        <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
-      </linearGradient>
-      <clipPath id="precinto-forma"><rect x="7" y="2" width="118" height="36" rx="13"></rect></clipPath>
-    </defs>
-  </svg>
-
   <table class="bitacora" role="table">
     <caption class="solo-lector">Bitácora de ejemplo con cinco movimientos y sus sellos</caption>
     <thead class="solo-lector" role="rowgroup">
@@ -53,14 +30,13 @@ const sellos = sellar(RENGLONES);
             <td class="accion" role="cell">
               <button type="button" class="cambiar crece" aria-label={`Cambiar el renglón ${i + 1}: ${r.que}`}>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path class="raya" d="M8.5 14.2H14" />
-                  <path class="lapiz" d="M2.2 13.8l.7-3.2 7.6-7.6a1.3 1.3 0 011.8 0l.7.7a1.3 1.3 0 010 1.8l-7.6 7.6zM9.2 4.3l2.5 2.5" />
+                  <path d="M2.2 13.8l.7-3.2 7.6-7.6a1.3 1.3 0 011.8 0l.7.7a1.3 1.3 0 010 1.8l-7.6 7.6zM9.2 4.3l2.5 2.5" />
                 </svg>
                 Cambiar
               </button>
             </td>
             <td class="precinto" role="cell">
-              <Precinto numero={sellos[i]!.slice(0, 7)} indice={i} ultimo={i === RENGLONES.length - 1} />
+              <Precinto numero={sellos[i]!.slice(0, 7)} indice={i} />
             </td>
           </tr>
         ))
