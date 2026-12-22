@@ -28,7 +28,7 @@ await Promise.all(
       });
       pagina.on('pageerror', (e) => console.log(`[${nombre}] ${e.stack}`));
       await pagina.goto(url);
-      await pagina.waitForSelector('html.con-escena', { timeout: 20000 }).catch(() => console.log('sin escena'));
+      await pagina.waitForSelector('html.con-escena:not(.cargando)', { timeout: 20000 }).catch(() => console.log('sin escena'));
       await pagina.waitForTimeout(3600);
       for (const id of paradas) {
         await pagina.evaluate((id) => {

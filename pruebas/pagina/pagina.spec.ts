@@ -5,7 +5,7 @@ const PARADAS = ['salida', 'papeles', 'bitacora', 'llantas', 'llegada'];
 
 async function conEscena(page: Page) {
   await page.goto('/');
-  await page.waitForSelector('html.con-escena', { timeout: 20_000 });
+  await page.waitForSelector('html.con-escena:not(.cargando)', { timeout: 20_000 });
 }
 
 /** Salta a una parada sin la animación del scroll y espera a que la cámara llegue. */

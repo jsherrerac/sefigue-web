@@ -15,7 +15,7 @@ const navegador = await chromium.launch({
 async function abrir(width, height, estilo = '') {
   const pagina = await navegador.newPage({ viewport: { width, height } });
   await pagina.goto(url);
-  await pagina.waitForSelector('html.con-escena');
+  await pagina.waitForSelector('html.con-escena:not(.cargando)');
   await pagina.addStyleTag({ content: `html { scroll-behavior: auto !important; } ${estilo}` });
   await pagina.waitForTimeout(3800);
   return pagina;
