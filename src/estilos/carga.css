@@ -1,0 +1,23 @@
+/* Pantalla de carga: tapa la página hasta que la escena esté lista. */
+.carga {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  place-items: center;
+  background: #070c24;
+  color: #fff;
+}
+
+.cargando .carga {
+  display: grid;
+  /* Si el JavaScript se muere a mitad de camino, la página aparece igual. */
+  animation: rendirse 0.4s 9s forwards;
+}
+
+@keyframes rendirse {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

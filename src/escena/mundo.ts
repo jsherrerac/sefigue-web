@@ -15,6 +15,8 @@ import { ambienteEn } from './paleta';
 import { PARADAS_3D, type Parada3D, type Toma } from './tomas';
 
 export interface Mundo {
+  /** Enciende las luces y arranca. Hasta entonces la mula espera quieta en la primera toma. */
+  abrir(): void;
   /** Posición en el viaje: 0 es Bogotá y 4 es Honda. */
   irA(p: number, deUna?: boolean): void;
   elegirDocumento(i: number): void;
@@ -31,7 +33,19 @@ export interface Mundo {
 const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
 const suavizar = (k: number) => k * k * (3 - 2 * k);
 
-export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): Mundo {
+export interface Opciones {
+  quieto?: boolean;
+  /** Avance de la construcción, de 0 a 1. */
+  alAvanzar?: (parte: number) => void;
+}
+
+/** Suelta el hilo un momento para que la pantalla de carga se siga moviendo. */
+const respirar = () => new Promise<void>((r) => setTimeout(r));
+
+export async function crearMundo(
+  lienzo: HTMLCanvasElement,
+  { quieto = false, alAvanzar = () => {} }: Opciones = {},
+): Promise<Mundo> {
   const liviano = Math.min(window.innerWidth, window.innerHeight) < 600;
   const render = new WebGLRenderer({ canvas: lienzo, antialias: !liviano, powerPreference: 'high-performance' });
   const maximo = Math.min(window.devicePixelRatio || 1, liviano ? 1.6 : 1.75);
@@ -47,9 +61,15 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
   };
 
   const escena = new Scene();
+  alAvanzar(0.08);
+  await respirar();
   escena.add(crearPaisaje(U, { liviano }));
+  alAvanzar(0.28);
+  await respirar();
   const mula = new Mula(U);
   escena.add(mula.raiz);
+  alAvanzar(0.5);
+  await respirar();
   const camara = new PerspectiveCamera(40, 1, 0.4, 6000);
 
   // Segundos que faltan para dejar de dibujar si nada cambia: con la mula
@@ -71,6 +91,7 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
 
   let meta = 0;
   let p = 0;
+  let abierta = quieto;
   let entrada = quieto ? 1 : 0;
   let marcha = 0;
   let tiempo = 0;
@@ -111,7 +132,7 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
     if (quieto) p = Math.round(meta);
     else p += (meta - p) * (1 - Math.exp(-dt * 4.2));
     if (Math.abs(meta - p) < 0.0004) p = meta;
-    entrada = Math.min(1, entrada + dt / 3.4);
+    if (abierta) entrada = Math.min(1, entrada + dt / 3.4);
 
     const i = Math.min(Math.floor(p), PARADAS_3D.length - 2);
     const k = suavizar(Math.min(Math.max(p - i, 0), 1));
@@ -146,7 +167,7 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
     U.uFarolas.value = encendido * mezclar(0.16, 1, Math.min(1, amb.noche * 1.3));
 
     // Al frenar se detiene todo: la mula, las nubes, los árboles y las aves.
-    marcha += ((parado ? 0 : 1) - marcha) * (1 - Math.exp(-dt * 1.6));
+    marcha += ((parado || !abierta ? 0 : 1) - marcha) * (1 - Math.exp(-dt * 1.6));
     if (parado && marcha < 0.002) marcha = 0;
     tiempo += dt * marcha;
     const avance = de('velocidad') * marcha * dt;
@@ -193,7 +214,7 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
     desde.x += paneo;
     hacia.x += paneo;
 
-    ratonSuave.lerp(raton, 1 - Math.exp(-dt * 2.6));
+    if (abierta) ratonSuave.lerp(raton, 1 - Math.exp(-dt * 2.6));
     desde.x += ratonSuave.x * 1.1;
     desde.y = Math.max(1.2, desde.y - ratonSuave.y * 0.5);
     desde.multiplyScalar(1 + 0.16 * (1 - llegada));
@@ -232,7 +253,7 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
     const real = (t - anterior) / 1000;
     anterior = t;
     if (real <= 0) return;
-    if (marcha > 0 || p !== meta || entrada < 1) despertar();
+    if (marcha > 0 || p !== meta || (abierta && entrada < 1)) despertar();
     if (despierto <= 0) return;
     if (real < 0.25) vigilar(real);
     const dt = Math.min(real, 0.05);
@@ -283,6 +304,10 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
   lienzo.addEventListener('webglcontextrestored', despertar);
 
   const mundo: Mundo = {
+    abrir() {
+      abierta = true;
+      despertar();
+    },
     irA(n, deUna) {
       meta = Math.min(Math.max(n, 0), PARADAS_3D.length - 1);
       if (deUna) p = meta;
@@ -333,6 +358,12 @@ export function crearMundo(lienzo: HTMLCanvasElement, { quieto = false } = {}): 
     },
   };
 
+  // Compilar los programas es lo que más demora; se espera sin congelar la página.
+  await render.compileAsync(escena, camara);
+  alAvanzar(0.92);
+  await respirar();
+  cuadro(1 / 60);
+  alAvanzar(1);
   visible();
   return mundo;
 }

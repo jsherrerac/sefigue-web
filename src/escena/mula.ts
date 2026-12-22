@@ -2,7 +2,6 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   ConeGeometry,
   CylinderGeometry,
   DoubleSide,
@@ -12,10 +11,8 @@ import {
   InstancedMesh,
   type IUniform,
   LatheGeometry,
-  LinearMipmapLinearFilter,
   Matrix4,
   Mesh,
-  NoColorSpace,
   PlaneGeometry,
   Points,
   Quaternion,
@@ -26,10 +23,12 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DOCUMENTOS, porVencer } from '../datos/documentos';
+import { DOCUMENTOS } from '../datos/documentos';
 import { POSICIONES } from '../datos/llantas';
+import { costado } from './costado';
 import { COMUN_GLSL, LUZ_GLSL } from './glsl';
 import { aRgb, type Rgb } from './paleta';
+import { hoja } from './papel';
 
 type Uniformes = Record<string, IUniform>;
 type Xyz = readonly [number, number, number];
@@ -285,60 +284,6 @@ function trailer() {
   for (const x of [-5.6, -6.9, -8.2]) p.push(tubo(0.09, 1.7, 'z', [x, 0.52, 0], NEGRO, MATE, 8));
   return p;
 }
-
-function lienzo(ancho: number, alto: number, pintar: (c: CanvasRenderingContext2D) => void) {
-  const l = document.createElement('canvas');
-  l.width = ancho;
-  l.height = alto;
-  const c = l.getContext('2d')!;
-  pintar(c);
-  const t = new CanvasTexture(l);
-  t.colorSpace = NoColorSpace;
-  t.minFilter = LinearMipmapLinearFilter;
-  t.anisotropy = 8;
-  return t;
-}
-
-const LETRA = '"Familjen Grotesk Variable", "Familjen Grotesk", sans-serif';
-
-const costado = () =>
-  lienzo(2048, 456, (c) => {
-    c.fillStyle = '#eef1f4';
-    c.fillRect(0, 0, 2048, 456);
-    c.fillStyle = 'rgba(20, 32, 74, 0.10)';
-    for (let x = 0; x < 2048; x += 51.2) c.fillRect(x, 0, 3, 456);
-    c.fillStyle = 'rgba(255, 255, 255, 0.7)';
-    for (let x = 4; x < 2048; x += 51.2) c.fillRect(x, 0, 2, 456);
-    c.fillStyle = '#14204a';
-    c.textBaseline = 'alphabetic';
-    c.font = `700 292px ${LETRA}`;
-    c.letterSpacing = '-10px';
-    c.fillText('Sefigue', 150, 312);
-    c.letterSpacing = '0px';
-    c.font = `500 50px ${LETRA}`;
-    c.fillText('Software para transportadoras', 1180, 312);
-  });
-
-const hoja = (i: number) =>
-  lienzo(384, 512, (c) => {
-    const d = DOCUMENTOS[i]!;
-    c.fillStyle = d.papel;
-    c.fillRect(0, 0, 384, 512);
-    c.fillStyle = '#14204a';
-    c.font = `700 ${d.corto.length > 10 ? 43 : 56}px ${LETRA}`;
-    c.fillText(d.corto, 30, 82);
-    c.fillStyle = 'rgba(20, 32, 74, 0.72)';
-    c.font = `500 24px ${LETRA}`;
-    c.fillText(d.de === 'vehículo' ? 'Del vehículo' : 'Del conductor', 30, 120);
-    c.fillStyle = 'rgba(20, 32, 74, 0.20)';
-    const anchos = [300, 324, 262, 312, 190, 324, 284, 228];
-    anchos.forEach((a, k) => c.fillRect(30, 158 + k * 26, a, 9));
-    c.fillStyle = porVencer(d) ? '#c2410c' : '#14204a';
-    c.fillRect(0, 396, 384, 116);
-    c.fillStyle = '#ffffff';
-    c.font = `600 38px ${LETRA}`;
-    c.fillText(`Vence en ${d.dias} días`, 30, 467);
-  });
 
 const VERTICE_LUZ = /* glsl */ `
   uniform float uPx, uFarolas, uNoche;

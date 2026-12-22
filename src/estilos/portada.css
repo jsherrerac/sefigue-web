@@ -1,0 +1,72 @@
+/* Portada */
+#salida .toma {
+  align-content: start;
+  padding-top: clamp(6.5rem, 15svh, 10rem);
+}
+
+#salida .toma::before {
+  width: min(72vw, 74rem);
+  background: linear-gradient(90deg, rgb(var(--bruma) / 0.6) 0%, rgb(var(--bruma) / 0.5) 45%, rgb(var(--bruma) / 0) 100%);
+}
+
+.portada {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.portada h1 {
+  font-size: var(--t-portada);
+  line-height: 0.93;
+  letter-spacing: -0.045em;
+  max-width: 11.5ch;
+}
+
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  #salida .toma {
+    min-height: 100svh;
+    padding-top: 6.25rem;
+    padding-bottom: 60svh;
+  }
+
+  #salida .toma::before {
+    width: 100%;
+    inset: 0 0 45svh;
+    background: linear-gradient(rgb(var(--bruma) / 0.55), rgb(var(--bruma) / 0));
+    mask-image: none;
+  }
+}
+
+/* Ventana pequeña y casi cuadrada: portada más corta para que se vea la mula. */
+@media (min-width: 400px) and (max-width: 899px) and (max-height: 680px) {
+  #salida .toma {
+    padding-top: 4.4rem;
+  }
+
+  .portada {
+    gap: 0.8rem;
+  }
+
+  .portada h1 {
+    font-size: 2.25rem;
+  }
+
+  .portada .guia {
+    font-size: 1rem;
+    max-width: 46ch;
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
+  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
+  #salida .toma {
+    padding-top: 5.25rem;
+  }
+
+  .portada {
+    gap: 1.1rem;
+  }
+
+  .portada h1 {
+    font-size: clamp(2.6rem, 1rem + 4.2vw, 4.4rem);
+  }
+}

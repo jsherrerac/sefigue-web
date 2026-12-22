@@ -1,5 +1,9 @@
 @import '@fontsource-variable/familjen-grotesk/wght.css';
 
+/*
+ * Lo que comparten todas las piezas: color, letra, vidrio, botones y el lugar
+ * de cada parada. Cada pieza tiene su propio archivo en esta carpeta.
+ */
 :root {
   /* Color. Los del cielo viven en src/escena/paleta.ts; estos son los de la interfaz. */
   --tinta: #14204a;
@@ -8,6 +12,7 @@
   --linea: #d5dae8;
   --faro: #ffc64a;
   --faro-fuerte: #ffd777;
+  --durazno: #ffb48a;
   --alerta: #b93a09;
   --alerta-fondo: #ffe9d6;
   --noche: #0d1636;
@@ -23,7 +28,19 @@
 
   --margen: clamp(1.25rem, 4.5vw, 4.5rem);
   --ruta: 5.75rem;
-  --radio: 4px;
+
+  /* Curvas: el panel es la más amplia, lo de adentro la mediana y lo que se oprime, píldora. */
+  --radio-l: 1.75rem;
+  --radio-m: 1.125rem;
+  --radio-s: 0.625rem;
+  --pildora: 999px;
+
+  /* Movimiento. El resorte es para lo que crece o llega; el suave, para lo demás. */
+  --resorte: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067 22.4%, 1.089 25.5%, 1.088 29%,
+    1.026 41%, 1.002 47.7%, 0.992 55%, 0.994 66%, 1.001 82%, 1
+  );
+  --suave: cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
 *,
@@ -33,6 +50,8 @@
 }
 
 html {
+  /* En pantallas grandes la interfaz crece con la escena. */
+  font-size: clamp(100%, 0.6rem + 0.42vw, 125%);
   scroll-behavior: smooth;
   /* Lo que recibe el foco no puede quedar debajo del tablero. */
   scroll-padding-bottom: calc(var(--ruta) + 1rem);
@@ -56,6 +75,7 @@ p,
 dl,
 dd,
 ul,
+ol,
 table {
   margin: 0;
 }
@@ -88,17 +108,8 @@ button {
   outline-offset: 3px;
 }
 
-.dia :focus-visible,
-.hoja :focus-visible {
+.dia :focus-visible {
   outline-color: var(--tinta);
-}
-
-.papeles button:focus-visible {
-  outline-offset: -5px;
-}
-
-.papeles button[aria-pressed='true']:focus-visible {
-  outline-color: var(--faro);
 }
 
 .solo-lector {
@@ -112,13 +123,13 @@ button {
 
 .saltar {
   position: fixed;
-  z-index: 30;
+  z-index: 60;
   top: 0.75rem;
   left: 0.75rem;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.2rem;
   background: var(--papel);
   color: var(--tinta);
-  border-radius: var(--radio);
+  border-radius: var(--pildora);
   transform: translateY(-200%);
 }
 
@@ -131,7 +142,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(#0a1233 0%, #2a2f68 52%, #b06a63 74%, #1b2450 75%, #0b1230 100%);
+  background: linear-gradient(#0a1233 0%, #23295c 46%, #6d4d72 68%, #1b2450 84%, #0b1230 100%);
 }
 
 .escena canvas {
@@ -146,23 +157,74 @@ button {
   opacity: 1;
 }
 
+/*
+ * Todo lo que se oprime crece cuando el mouse llega y se hunde al oprimirlo.
+ * Se usa la propiedad scale para no pelear con los transform de cada pieza.
+ */
+.crece {
+  transition:
+    scale 0.6s var(--resorte),
+    translate 0.5s var(--suave),
+    background-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.35s var(--suave);
+}
+
+@media (hover: hover) {
+  .crece:hover {
+    scale: var(--crece, 1.07);
+  }
+}
+
+.crece:active {
+  scale: var(--hunde, 0.96);
+  transition-duration: 0.12s;
+}
+
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 3rem;
-  padding: 0.7rem 1.35rem;
+  gap: 0.6rem;
+  min-height: 3.35rem;
+  padding: 0.8rem 1.75rem;
   border: 0;
-  border-radius: var(--radio);
-  background: var(--faro);
+  border-radius: var(--pildora);
+  background: linear-gradient(#ffd672, var(--faro) 55%, #ffba35);
   color: var(--tinta);
   font-weight: 650;
   text-decoration: none;
-  transition: background-color 0.18s ease;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    0 0.7rem 1.8rem -0.6rem rgb(255 190 70 / 0.65);
 }
 
 .boton:hover {
-  background: var(--faro-fuerte);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 1.1rem 2.8rem -0.5rem rgb(255 190 70 / 0.95);
+}
+
+/* El segundo botón, de vidrio, para lo que no es lo principal. */
+.boton.claro {
+  background: rgb(255 255 255 / 0.12);
+  color: inherit;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.42);
+  backdrop-filter: blur(10px);
+}
+
+.boton.claro:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.dia .boton.claro {
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: inset 0 0 0 1.5px rgb(20 32 74 / 0.28);
+}
+
+.dia .boton.claro:hover {
+  background: rgb(255 255 255 / 0.85);
 }
 
 .enlace {
@@ -212,10 +274,6 @@ main :is(a, button, .hoja, h1, h2, p, dl) {
   min-height: 190svh;
 }
 
-.parada:last-child {
-  min-height: 125svh;
-}
-
 .toma {
   position: sticky;
   top: 0;
@@ -251,8 +309,8 @@ main :is(a, button, .hoja, h1, h2, p, dl) {
 
 .texto {
   display: grid;
-  gap: 1.15rem;
-  width: min(100%, clamp(25.5rem, 40vw, 34rem));
+  gap: 1.35rem;
+  width: min(100%, clamp(26.5rem, 40vw, 36rem));
 }
 
 .entrada {
@@ -283,354 +341,78 @@ main :is(a, button, .hoja, h1, h2, p, dl) {
   font-size: var(--t-pie);
 }
 
-/* Portada */
-#salida .toma {
-  align-content: start;
-  padding-top: clamp(6.5rem, 15svh, 10rem);
-}
-
-#salida .toma::before {
-  width: min(72vw, 74rem);
-  background: linear-gradient(90deg, rgb(var(--bruma) / 0.6) 0%, rgb(var(--bruma) / 0.5) 45%, rgb(var(--bruma) / 0) 100%);
-}
-
-.portada {
-  display: grid;
-  gap: 1.6rem;
-}
-
-.portada h1 {
-  font-size: var(--t-portada);
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-  max-width: 11.5ch;
-}
-
 .acciones {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem 1.6rem;
+  gap: 0.9rem 1rem;
 }
 
-/* Hojas: los paneles son papel, porque de papeles se trata. */
+/*
+ * Vidrio: el material de los paneles. De noche es añil y de día casi blanco,
+ * como si cogiera la luz de la escena. --luz-x y --luz-y siguen al mouse
+ * (src/scripts/vivo.ts) y prenden el borde que queda cerca.
+ */
+.noche {
+  --vidrio-a: rgb(58 62 134 / 0.62);
+  --vidrio-b: rgb(17 23 66 / 0.78);
+  --filo: rgb(255 255 255 / 0.2);
+  --reflejo: rgb(255 205 160 / 0.5);
+  --suave-panel: #cfd5f3;
+  --raya: rgb(255 255 255 / 0.14);
+  --sombra-panel: 0 2.4rem 4.8rem -1.4rem rgb(4 8 32 / 0.75), 0 0.5rem 1.4rem rgb(4 8 32 / 0.28);
+}
+
+.dia {
+  --vidrio-a: rgb(255 255 255 / 0.86);
+  --vidrio-b: rgb(255 250 242 / 0.72);
+  --filo: rgb(255 255 255 / 0.95);
+  --reflejo: rgb(255 190 90 / 0.65);
+  --suave-panel: var(--tinta-suave);
+  --raya: rgb(20 32 74 / 0.12);
+  --sombra-panel: 0 2.4rem 4.6rem -1.6rem rgb(56 62 92 / 0.45), 0 0.5rem 1.4rem rgb(56 62 92 / 0.12);
+}
+
 .hoja {
-  background: var(--papel);
-  color: var(--tinta);
-  border-radius: var(--radio);
-  box-shadow: 0 1.2rem 2.6rem rgb(13 22 54 / 0.22);
-}
-
-.dia .hoja {
-  box-shadow: 0 1rem 2.4rem rgb(40 60 90 / 0.16);
-}
-
-/* Papeles */
-.papeles {
-  list-style: none;
-  padding: 0.35rem 0;
-}
-
-.papeles button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  min-height: 2.9rem;
-  padding: 0.45rem 1.1rem;
-  border: 0;
-  background: none;
-  text-align: left;
-  font-weight: 550;
-}
-
-.papeles button:hover {
-  background: #f1f4fb;
-}
-
-.papeles button[aria-pressed='true'] {
-  background: var(--tinta);
-  color: #fff;
-}
-
-.papeles .plazo {
-  flex: none;
-  font-size: var(--t-pie);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.papeles .cerca {
-  padding: 0.12rem 0.5rem;
-  border-radius: 3px;
-  background: var(--alerta-fondo);
-  color: var(--alerta);
-  font-weight: 650;
-}
-
-.aviso {
-  padding: 0.8rem 1.1rem 0.95rem;
-  border-top: 1px solid var(--linea);
-  font-size: 0.9688rem;
-}
-
-/* Bitácora */
-.bitacora {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9688rem;
-}
-
-.bitacora th {
-  padding: 0.7rem 0.6rem 0.45rem;
-  text-align: left;
-  font-weight: 550;
-  font-size: var(--t-pie);
-  color: var(--tinta-suave);
-}
-
-.bitacora td {
-  padding: 0.28rem 0.6rem;
-  border-top: 1px solid var(--linea);
-  height: 2.75rem;
-}
-
-.bitacora :is(th, td):first-child {
-  padding-left: 1.1rem;
-}
-
-.bitacora :is(th, td):last-child {
-  padding-right: 0.7rem;
-  text-align: right;
-}
-
-.bitacora .hora,
-.bitacora .sello {
-  font-variant-numeric: tabular-nums;
-}
-
-.bitacora .sello span {
-  display: inline-block;
-  min-width: 5.2rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: 3px;
-  background: #e8edf8;
-  transition: background-color 0.35s ease, color 0.35s ease;
-}
-
-.bitacora tr.rota .sello span {
-  background: #c81e2c;
-  color: #fff;
-}
-
-.bitacora tr.cambiada .que {
-  color: #b01624;
-  font-weight: 650;
-}
-
-.bitacora button,
-.arreglar {
-  min-height: 2.1rem;
-  padding: 0.2rem 0.65rem;
-  border: 1px solid #9aa5c6;
-  border-radius: 3px;
-  background: none;
-  font-size: var(--t-pie);
-  font-weight: 600;
-}
-
-.bitacora button:hover,
-.arreglar:hover {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: #fff;
-}
-
-.resultado {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 4.4rem;
-  padding: 0.7rem 0.7rem 0.8rem 1.1rem;
-  border-top: 1px solid var(--linea);
-  font-size: 0.9688rem;
-}
-
-.arreglar {
-  flex: none;
-}
-
-.arreglar[hidden] {
-  display: none;
-}
-
-/* Llantas */
-.croquis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr) 1.1fr repeat(2, 1fr) 0.9fr 1fr;
-  grid-template-rows: repeat(2, 2rem) 1.25rem repeat(2, 2rem);
-  gap: 3px 5px;
-  padding: 1.05rem 1.1rem 0.9rem;
-}
-
-.croquis::before {
-  content: '';
-  grid-column: 1 / 5;
-  grid-row: 3;
-  background: #e3e8f3;
-  border-radius: 2px;
-}
-
-.croquis::after {
-  content: '';
-  grid-column: 5 / -1;
-  grid-row: 3;
-  background: var(--faro);
-  border-radius: 2px 8px 8px 2px;
-}
-
-.croquis button {
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: var(--tinta);
-  color: #fff;
-  font-size: var(--t-pie);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.croquis button:hover {
-  background: #34437c;
-}
-
-.croquis button.baja {
-  background: #a2370b;
-}
-
-.croquis button[aria-pressed='true'] {
-  background: var(--faro);
-  color: var(--tinta);
-  box-shadow: 0 0 0 2px var(--tinta);
-}
-
-.croquis button.baja[aria-pressed='true'] {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radio-l);
+  background: linear-gradient(155deg, var(--vidrio-a), var(--vidrio-b));
+  backdrop-filter: blur(20px) saturate(1.35);
   box-shadow:
-    0 0 0 2px var(--tinta),
-    inset 0 -5px 0 #a2370b;
+    inset 0 0 0 1px var(--filo),
+    var(--sombra-panel);
 }
 
-.leyenda {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0 1.1rem 0.7rem;
-  font-size: var(--t-pie);
-  color: var(--tinta-suave);
-}
-
-.leyenda::before {
+.hoja::before {
   content: '';
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 3px;
-  background: #a2370b;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(16rem circle at var(--luz-x, 85%) var(--luz-y, 0%), var(--reflejo), transparent);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 .ejemplo {
-  color: var(--tinta-suave);
+  color: var(--suave-panel);
 }
 
-.vida {
-  padding: 0.8rem 1.1rem 1rem;
-  border-top: 1px solid var(--linea);
-}
-
-.vida h3 {
-  font-size: 1.0625rem;
-  font-weight: 650;
-}
-
-.vida dl {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 0.2rem 1rem;
-  margin-top: 0.5rem;
-}
-
-.vida dl div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.vida dt {
-  font-size: var(--t-pie);
-  color: var(--tinta-suave);
-}
-
-.vida dd {
-  font-size: 1.375rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.vida .nota {
-  margin-top: 0.5rem;
-  min-height: 1.4em;
-}
-
-/* Llegada */
-#llegada .toma {
-  position: relative;
-  align-content: start;
-  padding-top: clamp(4.5rem, 10svh, 7rem);
-}
-
-#llegada .toma::before {
-  width: 100%;
-  inset: 0 0 auto;
-  height: 66svh;
-  background: linear-gradient(rgb(var(--bruma) / 0.62) 45%, rgb(var(--bruma) / 0));
-  mask-image: linear-gradient(transparent, #000 25%);
-}
-
-.cierre {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-  max-width: 72rem;
-}
-
-.cierre h2 {
-  font-size: var(--t-portada);
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-}
-
-.cierre > div:last-child {
-  padding-top: 0.6rem;
-}
-
-.cierre > div {
-  display: grid;
-  align-content: start;
-  gap: 1.25rem;
-}
-
-/* Etiqueta que sigue al documento o a la llanta en la escena */
+/* Etiqueta que sigue a la llanta elegida en la escena */
 .etiqueta {
   position: fixed;
   z-index: 0;
   top: 0;
   left: 0;
-  padding: 0.3rem 0.65rem 0.35rem;
+  padding: 0.35rem 0.9rem 0.4rem;
   background: var(--tinta);
   color: #fff;
-  border-radius: 3px;
+  border-radius: var(--pildora);
+  box-shadow: 0 0.5rem 1.4rem rgb(13 22 54 / 0.35);
   font-size: var(--t-pie);
   font-weight: 600;
   white-space: nowrap;
@@ -646,148 +428,23 @@ main :is(a, button, .hoja, h1, h2, p, dl) {
   top: 100%;
   width: 2px;
   height: 1.1rem;
+  margin-left: -1px;
   background: var(--tinta);
 }
 
-/* Tablero: el viaje de Bogotá a Honda, con su perfil de alturas */
-.ruta {
-  position: fixed;
-  z-index: 12;
-  inset: auto 0 0;
-  height: var(--ruta);
-  display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 3rem);
-  padding: 0 var(--margen);
-  background: var(--noche);
-  color: #fff;
-}
-
-.reloj {
-  display: grid;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-
-.reloj strong {
-  font-size: 1.25rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-
-.reloj span {
-  font-size: var(--t-pie);
-  color: #c3cbe6;
-}
-
-.perfil {
-  position: relative;
-  height: 4.4rem;
-  margin: 0 3rem;
-}
-
-.perfil svg {
-  position: absolute;
-  inset: 0.45rem 0 auto;
-  width: 100%;
-  height: 2.1rem;
-  overflow: visible;
-}
-
-.perfil polyline {
-  fill: none;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.perfil .falta {
-  stroke: #5b689c;
-}
-
-.perfil .hecho {
-  stroke: var(--faro);
-  stroke-width: 3;
-}
-
-.punto {
-  position: absolute;
-  top: 0.45rem;
-  left: 0;
-  width: 13px;
-  height: 13px;
-  margin: -6.5px;
-  border-radius: 50%;
-  background: var(--faro);
-  box-shadow: 0 0 0 4px rgb(255 198 74 / 0.28);
-}
-
-.paradas {
-  list-style: none;
-  padding: 0;
-}
-
-.paradas a {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--x) * 100%);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  width: 6rem;
-  margin-left: -3rem;
-  text-align: center;
-  font-size: var(--t-pie);
-  line-height: 1.2;
-  color: #c3cbe6;
-  text-decoration: none;
-}
-
-.paradas a:hover,
-.paradas a[aria-current] {
-  color: #fff;
-}
-
-.paradas a[aria-current] {
-  font-weight: 650;
-}
-
-.freno {
-  min-height: 2.6rem;
-  min-width: 6.4rem;
-  padding: 0.3rem 0.9rem;
-  border: 1.5px solid #7f8cbd;
-  border-radius: var(--radio);
-  background: none;
-  font-size: 0.9688rem;
-  font-weight: 600;
-}
-
-.freno:hover {
-  background: #fff;
-  color: var(--tinta);
-}
-
-html:not(.con-escena) :is(.freno, .etiqueta) {
+html:not(.con-escena) .etiqueta {
   visibility: hidden;
 }
 
 /* Sin escena (navegador viejo o sin JavaScript) cada parada trae su cielo. */
-html:not(.con-escena) .dia {
+html:not(.con-escena):not(.cargando) .dia {
   background: linear-gradient(#cfe4ee, #f7e6cf);
-}
-
-/* En ventanas medianas el panel cede ancho para no tapar el tráiler. */
-@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) {
-  .bitacora .quien {
-    display: none;
-  }
 }
 
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   :root {
     --ruta: 4rem;
+    --radio-l: 1.5rem;
   }
 
   .toma {
@@ -823,135 +480,6 @@ html:not(.con-escena) .dia {
   .texto {
     width: 100%;
   }
-
-  #salida .toma {
-    min-height: 100svh;
-    padding-top: 6.25rem;
-    padding-bottom: 60svh;
-  }
-
-  #salida .toma::before {
-    width: 100%;
-    inset: 0 0 45svh;
-    background: linear-gradient(rgb(var(--bruma) / 0.55), rgb(var(--bruma) / 0));
-    mask-image: none;
-  }
-
-  #llegada .toma {
-    padding-top: 5rem;
-    padding-bottom: 62svh;
-  }
-
-  #llegada .toma::before {
-    width: 100%;
-    inset: 0 0 52svh;
-    height: auto;
-    background: linear-gradient(transparent, rgb(var(--bruma) / 0.94) 9svh, rgb(var(--bruma) / 0.94) calc(100% - 9svh), transparent);
-    mask-image: none;
-  }
-
-  .cierre {
-    grid-template-columns: 1fr;
-  }
-
-  .ruta {
-    grid-template-columns: 5.9rem minmax(0, 1fr) auto;
-    gap: 0.75rem;
-  }
-
-  .reloj strong {
-    font-size: 1rem;
-  }
-
-  .reloj span {
-    font-size: 0.8125rem;
-  }
-
-  .perfil {
-    height: 2.75rem;
-    margin: 0 0.75rem;
-  }
-
-  .perfil svg {
-    inset: 0.55rem 0 auto;
-    height: 1.6rem;
-  }
-
-  .punto {
-    top: 0.55rem;
-  }
-
-  .paradas a {
-    width: 1.75rem;
-    margin-left: -0.875rem;
-    color: transparent;
-  }
-
-  .paradas a:is(:hover, [aria-current]) {
-    color: transparent;
-  }
-
-  .freno {
-    min-width: 5.2rem;
-    padding: 0.2rem 0.6rem;
-    font-size: var(--t-pie);
-  }
-
-  .reloj .de-altura {
-    display: none;
-  }
-
-  .bitacora .quien {
-    display: none;
-  }
-
-  .bitacora td,
-  .bitacora th {
-    padding-inline: 0.4rem;
-  }
-
-  .bitacora .sello span {
-    min-width: 4.4rem;
-  }
-}
-
-/* Ventana pequeña y casi cuadrada: portada más corta para que se vea la mula. */
-@media (min-width: 400px) and (max-width: 899px) and (max-height: 680px) {
-  #salida .toma {
-    padding-top: 4.4rem;
-  }
-
-  .portada {
-    gap: 0.8rem;
-  }
-
-  .portada h1 {
-    font-size: 2.25rem;
-  }
-
-  .portada .guia {
-    font-size: 1rem;
-    max-width: 46ch;
-  }
-}
-
-@media (max-width: 359px) {
-  .bitacora .hora {
-    display: none;
-  }
-
-  .bitacora :is(.que, th:nth-child(3)) {
-    padding-left: 1.1rem;
-  }
-
-  .ruta {
-    grid-template-columns: 4.6rem minmax(0, 1fr) auto;
-    gap: 0.4rem;
-  }
-
-  .freno {
-    min-width: 4.6rem;
-  }
 }
 
 /* Portátiles de pantalla baja: todo más apretado para que el panel quepa entero. */
@@ -959,6 +487,7 @@ html:not(.con-escena) .dia {
   (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
   :root {
     --ruta: 4.6rem;
+    --radio-l: 1.5rem;
   }
 
   .toma {
@@ -979,58 +508,6 @@ html:not(.con-escena) .dia {
     font-size: 1.0625rem;
     max-width: 52ch;
   }
-
-  .papeles button {
-    min-height: 2.35rem;
-  }
-
-  .bitacora td {
-    height: 2.3rem;
-    padding-block: 0.15rem;
-  }
-
-  .bitacora button {
-    min-height: 1.85rem;
-  }
-
-  .resultado {
-    min-height: 3.8rem;
-  }
-
-  .croquis {
-    grid-template-rows: repeat(2, 1.7rem) 0.9rem repeat(2, 1.7rem);
-    padding-block: 0.85rem 0.7rem;
-  }
-
-  .vida {
-    padding-block: 0.6rem 0.7rem;
-  }
-
-  .vida dl,
-  .vida .nota {
-    margin-top: 0.3rem;
-  }
-
-  #salida .toma {
-    padding-top: 5.25rem;
-  }
-
-  .portada {
-    gap: 1.1rem;
-  }
-
-  .portada h1,
-  .cierre h2 {
-    font-size: clamp(2.6rem, 1rem + 4.2vw, 4.4rem);
-  }
-
-  .perfil {
-    height: 3.7rem;
-  }
-
-  .perfil svg {
-    height: 1.55rem;
-  }
 }
 
 /* Más bajo que eso no cabe: se suelta el panel y se recorre con el scroll. */
@@ -1049,5 +526,18 @@ html:not(.con-escena) .dia {
   *::before,
   *::after {
     transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .noche {
+    --vidrio-a: #262c66;
+    --vidrio-b: #141b48;
+  }
+
+  .dia {
+    --vidrio-a: #ffffff;
+    --vidrio-b: #fffaf2;
   }
 }

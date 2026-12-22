@@ -1,0 +1,56 @@
+/* Papeles */
+.papeles {
+  list-style: none;
+  padding: 0.35rem 0;
+}
+
+.papeles button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 550;
+}
+
+.papeles button:hover {
+  background: #f1f4fb;
+}
+
+.papeles button[aria-pressed='true'] {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.papeles .plazo {
+  flex: none;
+  font-size: var(--t-pie);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.papeles .cerca {
+  padding: 0.12rem 0.5rem;
+  border-radius: 3px;
+  background: var(--alerta-fondo);
+  color: var(--alerta);
+  font-weight: 650;
+}
+
+.aviso {
+  padding: 0.8rem 1.1rem 0.95rem;
+  border-top: 1px solid var(--linea);
+  font-size: 0.9688rem;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-height: 760px),
+  (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (max-width: 1239px) and (max-height: 850px) {
+  .papeles button {
+    min-height: 2.35rem;
+  }
+}

@@ -1,8 +1,17 @@
 ---
 import '../estilos/base.css';
+import '../estilos/portada.css';
+import '../estilos/papeles.css';
+import '../estilos/bitacora.css';
+import '../estilos/llantas.css';
+import '../estilos/llegada.css';
+import '../estilos/ruta.css';
+import '../estilos/carga.css';
 import letra from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
 import Bitacora from '../componentes/Bitacora.astro';
+import Carga from '../componentes/Carga.astro';
 import Llantas from '../componentes/Llantas.astro';
+import Llegada from '../componentes/Llegada.astro';
 import Papeles from '../componentes/Papeles.astro';
 import Ruta from '../componentes/Ruta.astro';
 import { contacto } from '../datos/contacto';
@@ -30,6 +39,9 @@ const hayWhatsapp = contacto.tipo === 'whatsapp';
     <meta property="og:description" content={resumen} />
     <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('con-js', 'cargando');
+    </script>
     <noscript>
       <style is:inline>
         .hoja button {
@@ -43,6 +55,7 @@ const hayWhatsapp = contacto.tipo === 'whatsapp';
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Carga />
     <div class="escena" aria-hidden="true"><canvas id="escena"></canvas></div>
     <div class="etiqueta" id="etiqueta" aria-hidden="true"></div>
 
@@ -61,8 +74,8 @@ const hayWhatsapp = contacto.tipo === 'whatsapp';
               por vencerse y la vida de cada llanta.
             </p>
             <div class="acciones">
-              <a class="boton" href={contacto.url}>{contacto.accion}</a>
-              <a class="enlace" href="#papeles">Hacer el viaje</a>
+              <a class="boton crece" href={contacto.url}>{contacto.accion}</a>
+              <a class="boton claro crece" href="#papeles">Hacer el viaje</a>
             </div>
           </div>
         </div>
@@ -113,34 +126,7 @@ const hayWhatsapp = contacto.tipo === 'whatsapp';
         </div>
       </section>
 
-      <section class="parada dia" id="llegada" aria-labelledby="t-llegada">
-        <div class="toma">
-          <div class="cierre">
-            <div>
-              <h2 id="t-llegada">Llegamos. ¿Hablamos?</h2>
-              <p class="guia">Cuéntenos qué se les pierde, qué se les vence o qué llevan todavía en una planilla.</p>
-              <div class="acciones">
-                <a class="boton" href={contacto.url}>{contacto.accion}</a>
-              </div>
-            </div>
-            <div>
-              <p>
-                Sefigue somos Sebastián y Manuel, dos desarrolladores en Colombia. Sebastián hace lo que no se ve:
-                servidores, datos y seguridad. Manuel hace lo que se toca: las pantallas que usan el taller y la oficina.
-              </p>
-              <p>
-                TABDOC y RAB Tires son los dos sistemas que hemos hecho para este oficio. Los papeles, las llantas y los
-                costos que ve en esta página son inventados.
-              </p>
-              <p>
-                Sebastián también hizo parte del equipo de <a class="enlace" href="https://tres-llaves.vercel.app"
-                  >Tres Llaves</a
-                >, un sistema de control de gasto en emergencias para el GovTech Hackathon 2026.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Llegada />
     </main>
 
     <Ruta />
