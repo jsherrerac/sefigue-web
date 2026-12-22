@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "Página de Sefigue: un viaje de madrugada de Bogotá a Honda, en Three.js",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

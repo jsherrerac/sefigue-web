@@ -1,0 +1,40 @@
+---
+import '../estilos/base.css';
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Por aquí no es | Sefigue</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0d1636" />
+  </head>
+  <body>
+    <div class="escena" aria-hidden="true"></div>
+    <main class="noche perdido">
+      <h1>Por aquí no es</h1>
+      <p class="guia">Esta página no existe o cambió de sitio. La carretera buena sale de Bogotá.</p>
+      <div class="acciones">
+        <a class="boton crece" href="/">Volver a la carretera</a>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  .perdido {
+    display: grid;
+    align-content: center;
+    gap: 1.6rem;
+    min-height: 100svh;
+    padding: var(--margen);
+  }
+
+  h1 {
+    font-size: var(--t-portada);
+    letter-spacing: -0.045em;
+  }
+</style>
