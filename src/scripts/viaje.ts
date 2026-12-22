@@ -8,6 +8,7 @@ import type { Mundo } from '../escena/mundo';
 import { montarBitacora } from './bitacora';
 import { montarCarga } from './carga';
 import { $, quieto } from './dom';
+import { montarInercia } from './inercia';
 import { montarLlantas } from './llantas';
 import { montarLlegada } from './llegada';
 import { montarPapeles } from './papeles';
@@ -40,8 +41,11 @@ const tablero = montarTablero({
   },
 });
 montarVivo();
+montarInercia();
 
 /* ---------- El viaje ---------- */
+/** En pantallas angostas o muy bajitas las paradas no quedan fijas: el panel va debajo del texto. */
+const apilada = matchMedia('(max-width: 899px), (max-aspect-ratio: 1/1), (max-height: 590px)');
 const secciones = PARADAS.map((p) => document.getElementById(p.id)!);
 let topes: number[] = [];
 const medir = () => {
@@ -77,6 +81,18 @@ new ResizeObserver(() => {
 }).observe(document.body);
 medir();
 alMover();
+
+// Con el teclado, entrar a un panel lleva la mula hasta esa parada. Se espera un
+// cuadro porque el navegador también corre la página para mostrar lo enfocado.
+document.addEventListener('focusin', ({ target }) => {
+  const e = target as HTMLElement;
+  const seccion = secciones.slice(1).find((s) => s.contains(e));
+  if (!seccion || apilada.matches || !e.matches(':focus-visible')) return;
+  requestAnimationFrame(() => {
+    const { top, bottom } = seccion.getBoundingClientRect();
+    if (top > 1 || bottom < window.innerHeight - 1) seccion.scrollIntoView();
+  });
+});
 
 /* ---------- Escena ---------- */
 const etiqueta = $('#etiqueta');

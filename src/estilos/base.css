@@ -517,6 +517,50 @@ html:not(.con-escena):not(.cargando) .dia {
   }
 }
 
+/*
+ * Entre paradas el texto no se corta contra el borde: la niebla se lo lleva y
+ * trae el siguiente. Va atado al scroll, así que también se devuelve. Donde el
+ * navegador no lo soporta, la página baja como siempre.
+ */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (min-aspect-ratio: 1001/1000) and (min-height: 591px) and (prefers-reduced-motion: no-preference) {
+    .parada {
+      view-timeline: --parada;
+    }
+
+    :is(#papeles, #bitacora, #llantas) .toma::before,
+    :is(#papeles, #bitacora, #llantas) :is(.entrada, .texto > .hoja) {
+      animation:
+        llega linear both,
+        se-va linear both;
+      animation-timeline: --parada;
+      animation-range:
+        entry 45% entry 96%,
+        exit 2% exit 52%;
+    }
+
+    #salida .toma {
+      animation: se-va linear both;
+      animation-timeline: --parada;
+      animation-range: exit 2% exit 52%;
+    }
+  }
+}
+
+@keyframes llega {
+  from {
+    opacity: 0;
+    translate: 0 8svh;
+  }
+}
+
+@keyframes se-va {
+  to {
+    opacity: 0;
+    translate: 0 -8svh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

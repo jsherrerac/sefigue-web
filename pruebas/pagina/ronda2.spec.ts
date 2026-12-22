@@ -132,3 +132,76 @@ test('la página corre con la política de seguridad que manda Vercel', async ({
   for (const id of ['papeles', 'bitacora', 'llantas', 'llegada']) await ir(page, id);
   expect(problemas).toEqual([]);
 });
+
+test.describe('la página se siente suave', () => {
+  test.skip(({ isMobile }) => isMobile, 'es del mouse');
+
+  test('la rueda baja repartida y nada la secuestra', async ({ page }) => {
+    await abrir(page);
+    await page.mouse.move(700, 300);
+    await page.evaluate(() => {
+      const v = window as unknown as { ys: number[] };
+      v.ys = [];
+      const anotar = () => {
+        v.ys.push(scrollY);
+        requestAnimationFrame(anotar);
+      };
+      anotar();
+    });
+    await page.mouse.wheel(0, 360);
+    await page.waitForTimeout(1200);
+    const ys = await page.evaluate(() => (window as unknown as { ys: number[] }).ys);
+    const saltos = ys.slice(1).map((y, i) => y - ys[i]!);
+    expect(Math.min(...saltos), 'nunca se devuelve').toBeGreaterThanOrEqual(-0.5);
+    expect(Math.max(...saltos), 'ningún cuadro se traga el recorrido').toBeLessThan(120);
+    expect(Math.round(ys.at(-1)!)).toBe(360);
+
+    // Con la rueda todavía en marcha, un enlace manda.
+    await page.mouse.wheel(0, 720);
+    await page.locator('.paradas a[href="#llantas"]').click();
+    await expect(page.locator('.paradas a[href="#llantas"]')).toHaveAttribute('aria-current', 'step', { timeout: 8000 });
+  });
+
+  test('entre dos paradas los textos no se cortan contra el tablero', async ({ page }) => {
+    await abrir(page);
+    const visibles = await page.evaluate(async () => {
+      const papeles = document.getElementById('papeles')!;
+      const fin = papeles.offsetTop + papeles.offsetHeight;
+      scrollTo(0, fin - innerHeight * 0.5);
+      await new Promise((r) => setTimeout(r, 300));
+      return ['#papeles .entrada', '#papeles .hoja', '#bitacora .entrada', '#bitacora .hoja'].map((s) =>
+        parseFloat(getComputedStyle(document.querySelector(s)!).opacity),
+      );
+    });
+    for (const o of visibles) expect(o).toBeLessThan(0.2);
+  });
+
+  test('con el teclado, lo enfocado nunca queda a medio aparecer', async ({ page }) => {
+    await abrir(page);
+    await page.locator('#salida .acciones a').last().focus();
+    const nublados: string[] = [];
+    let paneles = 0;
+    for (let i = 0; i < 44; i++) {
+      await page.keyboard.press('Tab');
+      // Se le da hasta medio segundo: al saltar de parada la página necesita unos cuadros.
+      const t = await page.evaluate(async () => {
+        const e = document.activeElement!;
+        const hoja = e.closest('.hoja');
+        if (!hoja) return null;
+        const nombre = e.getAttribute('aria-label') ?? e.textContent!.trim();
+        const limite = performance.now() + 500;
+        for (;;) {
+          let o = 1;
+          for (let x: Element | null = hoja; x; x = x.parentElement) o *= parseFloat(getComputedStyle(x).opacity);
+          if (o >= 0.99 || performance.now() > limite) return { nombre, o };
+          await new Promise(requestAnimationFrame);
+        }
+      });
+      if (!t) continue;
+      paneles++;
+      if (t.o < 0.99) nublados.push(`${t.nombre}: ${t.o.toFixed(2)}`);
+    }
+    expect(paneles).toBeGreaterThan(20);
+    expect(nublados).toEqual([]);
+  });
+});
