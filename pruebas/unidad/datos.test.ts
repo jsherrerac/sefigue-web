@@ -40,14 +40,14 @@ describe('bitácora', () => {
 });
 
 describe('vencimientos', () => {
-  it('avisa a los quince días o menos, como TABDOC', () => {
+  it('avisa a los quince días o menos', () => {
     expect(DIAS_DE_AVISO).toBe(15);
     expect(porVencer({ ...DOCUMENTOS[0]!, dias: 15 })).toBe(true);
     expect(porVencer({ ...DOCUMENTOS[0]!, dias: 16 })).toBe(false);
   });
 
   it('el texto coincide con el estado', () => {
-    for (const d of DOCUMENTOS) expect(avisoDe(d).startsWith('TABDOC ya avisó')).toBe(porVencer(d));
+    for (const d of DOCUMENTOS) expect(avisoDe(d).startsWith('Sefigue ya avisó')).toBe(porVencer(d));
   });
 });
 

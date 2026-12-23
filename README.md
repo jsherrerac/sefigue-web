@@ -6,7 +6,7 @@ La página de Sefigue, software para transportadoras de carga. El scroll es un v
 
 | Parada | Qué se prueba |
 | --- | --- |
-| Albán, 5:45 | El tráiler se vuelve de vidrio y adentro van los papeles del vehículo. Se elige uno y se ve si TABDOC ya avisó. |
+| Albán, 5:45 | El tráiler se vuelve de vidrio y adentro van los papeles del vehículo. Se elige uno y se ve si el sistema ya avisó. |
 | Villeta, 6:20 | Una bitácora sellada con SHA-256. Al cambiar un renglón se rompen los sellos que siguen y las luces del tráiler se ponen rojas. |
 | Guaduas, 7:50 | La mula se levanta y las 22 llantas quedan sueltas. Cada una abre su hoja de vida, como en RAB Tires. |
 

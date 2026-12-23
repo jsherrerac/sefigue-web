@@ -1,5 +1,5 @@
 /**
- * Los cinco vencimientos que TABDOC vigila: tres del vehículo y dos del
+ * Los cinco vencimientos que el sistema vigila: tres del vehículo y dos del
  * conductor. Los días son de ejemplo.
  */
 export interface Documento {
@@ -14,7 +14,7 @@ export interface Documento {
   renglones: ReadonlyArray<readonly [que: string, dice: string]>;
 }
 
-/** TABDOC empieza a avisar cuando faltan 15 días o menos. */
+/** Se empieza a avisar cuando faltan 15 días o menos. */
 export const DIAS_DE_AVISO = 15;
 
 const VEHICULO = ['Placa', 'SFG 000'] as const;
@@ -55,5 +55,5 @@ const SIN = { vehículo: 'sin parar el vehículo', conductor: 'sin bajar al cond
 
 export const avisoDe = (d: Documento) =>
   porVencer(d)
-    ? `TABDOC ya avisó, en la campana y por correo. Hay ${d.dias} días para renovar ${SIN[d.de]}.`
-    : `Al día. TABDOC avisa cuando falten ${DIAS_DE_AVISO} días.`;
+    ? `Sefigue ya avisó, en la campana y por correo. Hay ${d.dias} días para renovar ${SIN[d.de]}.`
+    : `Al día. Sefigue avisa cuando falten ${DIAS_DE_AVISO} días.`;

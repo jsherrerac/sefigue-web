@@ -28,7 +28,7 @@ const GENESIS = '0'.repeat(64);
 
 /**
  * Sella cada renglón con el sello del anterior, igual que la bitácora de
- * TABDOC: sha256(sello anterior + "|" + contenido).
+ * el sistema de documentos: sha256(sello anterior + "|" + contenido).
  */
 export function sellar(renglones: readonly Renglon[]): string[] {
   let anterior = GENESIS;
