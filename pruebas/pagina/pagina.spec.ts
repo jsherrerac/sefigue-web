@@ -16,6 +16,12 @@ async function irA(page: Page, id: string) {
   }, id);
   await expect(page.locator(`.paradas a[href="#${id}"]`)).toHaveAttribute('aria-current', 'step');
   await page.waitForTimeout(1800);
+  // En Honda el mensaje se enciende cuando la cámara termina de llegar al tráiler.
+  if (id === 'llegada')
+    await page.waitForFunction(() => {
+      const s = document.getElementById('llegada')!;
+      return !s.classList.contains('montada') || Number(getComputedStyle(s).getPropertyValue('--puesto')) > 0.99;
+    });
 }
 
 /** Cuántos píxeles cambian entre dos fotos. Una diferencia de 2 sobre 255 es ruido de la tarjeta gráfica. */
